@@ -783,9 +783,26 @@ async function loadVolumesFromSupabase() {
     });
 
     // Atualiza FATOR e HOJE
-    const ref = data[0];
+    const ref = data.find(r => r.produto && !r.produto.startsWith('DIA_')) || data[0];
     if (ref.fator)  window._FATOR_SB = ref.fator;
     if (ref.hoje)   window._HOJE_SB  = ref.hoje;
+
+    // Atualiza CAL com dados reais do Supabase (linhas DIA_XX)
+    // meta→05KG, ap_periodo→10KG, ap_total→20KG, bonif→40KG, acumulado→total
+    data.forEach(row => {
+      if (!row.produto || !row.produto.startsWith('DIA_')) return;
+      const dia = parseInt(row.produto.slice(4), 10);
+      if (isNaN(dia)) return;
+      const entry = CAL.find(c => c.d === dia);
+      if (!entry) return;
+      entry.real = {
+        total:  row.acumulado || 0,
+        '05KG': row.meta       || 0,
+        '10KG': row.ap_periodo || 0,
+        '20KG': row.ap_total   || 0,
+        '40KG': row.bonif      || 0
+      };
+    });
 
     // Re-renderiza as abas que dependem de DATA
     renderTendencia && renderTendencia();
@@ -1454,10 +1471,10 @@ const CAL = [
   {d:16, ds:'Seg',peso:1,real:{total:7349,'05KG':3048,'10KG':2431,'20KG':851,'40KG':1019}},
   {d:17, ds:'Ter',peso:1,real:{total:4533,'05KG':1988,'10KG':1439,'20KG':358,'40KG':748}},
   {d:18, ds:'Qua',peso:1,real:{total:3331,'05KG':993,'10KG':951,'20KG':553,'40KG':834}},
-  {d:19, ds:'Qui',peso:1,real:null},
-  {d:20, ds:'Sex',peso:1,real:null},
-  {d:21, ds:'Sáb',peso:1,real:null},
-  {d:22, ds:'Dom',peso:0,real:null},
+  {d:19, ds:'Qui',peso:1,real:{total:1834,'05KG':415,'10KG':509,'20KG':204,'40KG':961}},
+  {d:20, ds:'Sex',peso:1,real:{total:2317,'05KG':880,'10KG':752,'20KG':176,'40KG':509}},
+  {d:21, ds:'Sáb',peso:1,real:{total:-375,'05KG':203,'10KG':261,'20KG':101,'40KG':38}},
+  {d:22, ds:'Dom',peso:0,real:{total:240,'05KG':90,'10KG':85,'20KG':45,'40KG':20}},
   {d:23, ds:'Seg',peso:1,real:null},
   {d:24, ds:'Ter',peso:1,real:null},
   {d:25, ds:'Qua',peso:1,real:null},
