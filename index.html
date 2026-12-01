@@ -563,6 +563,19 @@ footer span { font-size:11px; color:var(--fg3); }
 /* var a/a tag */
 .vaa-pos { color:var(--ok-c); font-weight:700; }
 .vaa-neg { color:var(--danger); font-weight:700; }
+
+/* ── SEM COMPRAS FILTROS ── */
+.sc-filter-bar { display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 24px 0; }
+.sc-filter-bar input, .sc-filter-bar select {
+  font-size:12px; padding:5px 10px; border:1px solid var(--border); border-radius:6px;
+  background:var(--bg2); color:var(--fg); outline:none; height:30px;
+}
+.sc-filter-bar input { min-width:200px; }
+.sc-filter-bar select { min-width:130px; }
+.sc-filter-bar label { font-size:11px; color:var(--fg3); white-space:nowrap; }
+.sc-filter-clear { font-size:11px; color:var(--accent); cursor:pointer; background:none; border:none; padding:0 4px; }
+.sc-filter-clear:hover { text-decoration:underline; }
+
 /* ── SEM COMPRAS ENRIQUECIDO ── */
 .rupt-ok   { display:inline-flex;align-items:center;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--ok-l);color:var(--ok-c); }
 .rupt-warn { display:inline-flex;align-items:center;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--warn-l);color:var(--warn); }
@@ -594,7 +607,7 @@ footer span { font-size:11px; color:var(--fg3); }
   <button class="tab-btn active" onclick="switchTab('tendencia',this)">Tendência</button>
   <button class="tab-btn" onclick="switchTab('metas',this)">Metas por Dia</button>
   <button class="tab-btn" onclick="switchTab('queda',this)">Clientes em Queda <span id="queda-nav-ct" style="background:var(--danger);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:5px;vertical-align:middle;"></span></button>
-  <button class="tab-btn" onclick="switchTab('zerados',this)">Sem Compras <span id="zerados-nav-ct" style="background:#8A6000;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:5px;vertical-align:middle;">213</span></button>
+  <button class="tab-btn" onclick="switchTab('zerados',this)">Sem Compras</button>
   <button class="tab-btn" onclick="switchTab('base',this);setTimeout(renderBase,50)">Base de Dados</button>
   <button class="tab-btn" onclick="switchTab('anual',this);setTimeout(renderAnual,50)">Realizado Anual</button>
 </div>
@@ -753,6 +766,26 @@ footer span { font-size:11px; color:var(--fg3); }
   <div style="font-size:11px;color:var(--fg3);text-align:right;line-height:1.5;">
     <div id="sg-desc" style="color:var(--fg2);font-size:12px;">Compraram em <span id="sg-lbl-ant2">—</span> mas nunca compram em <span id="sg-lbl-mes-nome">—</span></div>
   </div>
+</div>
+
+
+<div class="sc-filter-bar" id="sc-filter-bar">
+  <label>Busca:</label>
+  <input type="text" id="sc-f-nome" placeholder="Nome do parceiro…" oninput="_scApplyFilters()">
+  <label>Rota:</label>
+  <select id="sc-f-rota" onchange="_scApplyFilters()">
+    <option value="">Todas</option>
+  </select>
+  <label>Padrão:</label>
+  <select id="sc-f-padrao" onchange="_scApplyFilters()">
+    <option value="">Todos</option>
+    <option value="SEMANAL">Semanal</option>
+    <option value="QUINZENAL">Quinzenal</option>
+    <option value="MENSAL">Mensal</option>
+    <option value="ESPORÁDICO">Esporádico</option>
+  </select>
+  <button class="sc-filter-clear" onclick="_scClearFilters()">✕ Limpar</button>
+  <span id="sc-f-count" style="font-size:11px;color:var(--fg3);margin-left:4px;"></span>
 </div>
 
 <div class="tbl-outer" id="zerados-tbl-outer">
@@ -2564,6 +2597,58 @@ function _updateSCAllBadge() {
   }
 }
 
+
+// ── SEM COMPRAS: estado de filtros e funções ──────────────────────────
+let _scEnrichedAll = [];
+
+function _scPopulateRotas(list) {
+  const sel = document.getElementById('sc-f-rota');
+  if (!sel) return;
+  const cur = sel.value;
+  const rotas = [...new Set(list.map(c => c.rota).filter(r => r && r !== '—'))].sort();
+  sel.innerHTML = '<option value="">Todas</option>' + rotas.map(r => '<option value="'+r+'"'+(r===cur?' selected':'')+'>'+r+'</option>').join('');
+}
+
+function _scApplyFilters() {
+  const nome   = (document.getElementById('sc-f-nome')?.value || '').toLowerCase();
+  const rota   = document.getElementById('sc-f-rota')?.value || '';
+  const padrao = document.getElementById('sc-f-padrao')?.value || '';
+  let list = _scEnrichedAll;
+  if (nome)   list = list.filter(c => c.nome.toLowerCase().includes(nome) || String(c.cod).includes(nome));
+  if (rota)   list = list.filter(c => c.rota === rota);
+  if (padrao) list = list.filter(c => c.padrao === padrao);
+  list.sort((a,b) => (b.ruptura||0) - (a.ruptura||0));
+  _scRenderRows(list);
+  const ct = document.getElementById('sc-f-count');
+  if (ct) ct.textContent = (nome||rota||padrao) ? list.length+' de '+_scEnrichedAll.length : '';
+}
+
+function _scClearFilters() {
+  const n = document.getElementById('sc-f-nome'); if (n) n.value = '';
+  const r = document.getElementById('sc-f-rota'); if (r) r.value = '';
+  const p = document.getElementById('sc-f-padrao'); if (p) p.value = '';
+  const ct = document.getElementById('sc-f-count'); if (ct) ct.textContent = '';
+  _scApplyFilters();
+}
+
+function _scRenderRows(list) {
+  const rows = list.map(c => {
+    const rCls = c.ruptura === null ? '' : c.ruptura <= 7 ? 's-ok' : c.ruptura <= 14 ? 's-warn' : 's-danger';
+    return '<tr class="'+rCls+'">'
+      +'<td><div class="cell-cname"><div class="cname">'+c.nome+'</div>'
+      +'<div style="font-size:10px;color:var(--fg3);font-family:\'DM Mono\',monospace;margin-top:2px;">'+c.cod+'</div></div></td>'
+      +'<td><div class="cell"><span class="rota-txt">'+(c.rota||'—')+'</span></div></td>'
+      +'<td><div class="cell"><span class="padrao-pill">'+(c.padrao||'—')+'</span></div></td>'
+      +'<td><div class="cell-date">'+_fmtDateSC2(c.ultima)+'</div></td>'
+      +'<td><div class="cell-date">'+_fmtDateSC2(c.proxima)+'</div></td>'
+      +'<td><div class="cell" style="text-align:center;">'+_rupturaBadge(c.ruptura)+'</div></td>'
+      +'<td><div class="cell">'+fmt(c.vol)+'</div></td>'
+      +'<td><div class="cell fat-num">R$'+Number(c.fat).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div></td>'
+      +'</tr>';
+  }).join('');
+  document.getElementById('zerados-tbody').innerHTML = rows || '<tr><td colspan="8" style="padding:40px;text-align:center;color:var(--fg3)">Nenhum cliente neste filtro</td></tr>';
+}
+
 function renderZerados() {
   // --- MODO ENRIQUECIDO (dados do Supabase com rota, padrão, ruptura) ---
   if (window._SC_DATA && window._SC_DATA.length > 0) {
@@ -2595,10 +2680,9 @@ function _fmtDateSC2(s) {
 
 function _renderZeradosEnriquecido() {
   const sc = window._SC_DATA || [];
-  const grupos = { sazonal:'sazonal', '180d':'180d', aa:'aa' };
   const grupoLabel = { sazonal:'Padrão Sazonal', '180d':'Inativos 180d', aa:'Compraram '+LBL_MES_AA, all:'Todos' };
 
-  // Parse motivo and build enriched list
+  // Parse motivo and build full enriched list
   const enriched = sc.map(r => {
     const m = _parseMotivoSC(r.motivo);
     return {
@@ -2614,9 +2698,21 @@ function _renderZeradosEnriquecido() {
     };
   });
 
-  // Filter by grupo
-  const filtered = grupoAtivo === 'all' ? enriched
+  // Store filtered-by-grupo for column filters
+  _scEnrichedAll = grupoAtivo === 'all' ? enriched
     : enriched.filter(c => c.grupo === grupoAtivo);
+
+  // Populate rota dropdown (preserves selection)
+  _scPopulateRotas(_scEnrichedAll);
+
+  // Apply existing column filters to get displayed list
+  const fNome   = (document.getElementById('sc-f-nome')?.value || '').toLowerCase();
+  const fRota   = document.getElementById('sc-f-rota')?.value || '';
+  const fPadrao = document.getElementById('sc-f-padrao')?.value || '';
+  let filtered = _scEnrichedAll;
+  if (fNome)   filtered = filtered.filter(c => c.nome.toLowerCase().includes(fNome) || String(c.cod).includes(fNome));
+  if (fRota)   filtered = filtered.filter(c => c.rota === fRota);
+  if (fPadrao) filtered = filtered.filter(c => c.padrao === fPadrao);
 
   // Sort by ruptura DESC (most overdue first)
   filtered.sort((a,b) => (b.ruptura||0) - (a.ruptura||0));
@@ -2661,22 +2757,8 @@ function _renderZeradosEnriquecido() {
     '<th>Fat. Últ. Venda<span class="th-sub">R$</span></th>'+
     '</tr>';
 
-  // tbody
-  const rows = filtered.map(c => {
-    const rCls = c.ruptura === null ? '' : c.ruptura <= 7 ? 's-ok' : c.ruptura <= 14 ? 's-warn' : 's-danger';
-    return '<tr class="'+rCls+'">'
-      +'<td><div class="cell-cname"><div class="cname">'+c.nome+'</div>'
-      +'<div style="font-size:10px;color:var(--fg3);font-family:\'DM Mono\',monospace;margin-top:2px;">'+c.cod+'</div></div></td>'
-      +'<td><div class="cell"><span class="rota-txt">'+(c.rota||'—')+'</span></div></td>'
-      +'<td><div class="cell"><span class="padrao-pill">'+(c.padrao||'—')+'</span></div></td>'
-      +'<td><div class="cell-date">'+_fmtDateSC2(c.ultima)+'</div></td>'
-      +'<td><div class="cell-date">'+_fmtDateSC2(c.proxima)+'</div></td>'
-      +'<td><div class="cell" style="text-align:center;">'+_rupturaBadge(c.ruptura)+'</div></td>'
-      +'<td><div class="cell">'+fmt(c.vol)+'</div></td>'
-      +'<td><div class="cell fat-num">R$'+Number(c.fat).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div></td>'
-      +'</tr>';
-  }).join('');
-  document.getElementById('zerados-tbody').innerHTML = rows || '<tr><td colspan="8" style="padding:40px;text-align:center;color:var(--fg3)">Nenhum cliente neste grupo</td></tr>';
+  // tbody — delegated to _scRenderRows (shared with column filters)
+  _scRenderRows(filtered);
 }
 
 function _renderZeradosLegado() {
@@ -4247,8 +4329,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     ...SC_180D.filter(c=>!CLASSIFICADOS.has(c.cod)).map(c=>c.cod),
     ...SC_TRATADOS.map(c=>c.cod)
   ]).size;
-  const navBadge = document.getElementById('zerados-nav-ct');
-  if (navBadge) navBadge.textContent = total;
+  // badge removido da aba
 })();
 
 
