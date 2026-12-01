@@ -499,36 +499,46 @@ footer span { font-size:11px; color:var(--fg3); }
 }
 
 /* ── REALIZADO ANUAL ── */
-#tab-anual .anual-wrap { padding:24px max(32px,env(safe-area-inset-left,0px)); max-width:900px; }
-#tab-anual .anual-year-label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--fg3); margin-bottom:16px; }
-.anual-row { border:1.5px solid var(--border); border-radius:8px; margin-bottom:10px; overflow:hidden; background:#fff; }
+#tab-anual { padding-bottom:40px; }
+#tab-anual .anual-wrap { padding:0 max(32px,env(safe-area-inset-left,0px)); max-width:1100px; }
+#tab-anual .anual-year-label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--fg3); margin:20px 0 12px; }
+.anual-row { border:1.5px solid var(--border); border-radius:8px; margin-bottom:10px; overflow:hidden; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.05); }
 .anual-row-head {
-  display:grid; grid-template-columns:120px 1fr 1fr 1fr 36px;
-  align-items:center; padding:14px 20px; cursor:pointer;
-  transition:background .15s; gap:12px;
+  display:grid; grid-template-columns:130px repeat(4,1fr) 110px 32px;
+  align-items:center; padding:16px 24px; cursor:pointer;
+  transition:background .15s; gap:8px;
 }
 .anual-row-head:hover { background:var(--bg2); }
-.anual-row.open .anual-row-head { background:var(--header); color:#fff; }
-.anual-row.open .anual-row-head .anual-mes-name { color:#fff; }
-.anual-row.open .anual-row-head .anual-vol { color:rgba(255,255,255,.85); }
-.anual-row.open .anual-row-head .anual-label { color:rgba(255,255,255,.6); }
-.anual-mes-name { font-weight:700; font-size:14px; color:var(--fg); }
-.anual-col { text-align:right; }
-.anual-label { font-size:10px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:var(--fg3); margin-bottom:2px; }
-.anual-vol { font-family:'DM Mono',monospace; font-size:14px; color:var(--fg); }
-.anual-vol.total { font-size:16px; font-weight:700; color:var(--green); }
-.anual-row.open .anual-vol.total { color:#fff; }
+.anual-row.open .anual-row-head { background:var(--header); }
+.anual-mes-name { font-weight:700; font-size:15px; color:var(--fg); }
+.anual-row.open .anual-mes-name { color:#fff; }
+.anual-sku-col { text-align:right; }
+.anual-sku-lbl { font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--fg3); margin-bottom:4px; }
+.anual-row.open .anual-sku-lbl { color:rgba(255,255,255,.45); }
+.anual-sku-val { font-family:'DM Mono',monospace; font-size:14px; color:var(--fg); }
+.anual-row.open .anual-sku-val { color:rgba(255,255,255,.85); }
+.anual-sku-val.ok     { color:var(--ok-c); }
+.anual-sku-val.warn   { color:var(--warn); }
+.anual-sku-val.danger { color:var(--danger); }
+.anual-row.open .anual-sku-val.ok,
+.anual-row.open .anual-sku-val.warn,
+.anual-row.open .anual-sku-val.danger { color:#fff; }
+.anual-sku-pct { font-size:10px; color:var(--fg3); margin-top:1px; }
+.anual-row.open .anual-sku-pct { color:rgba(255,255,255,.4); }
+.anual-total-col { text-align:right; }
+.anual-total-val { font-family:'DM Mono',monospace; font-size:18px; font-weight:700; }
+.anual-total-val.ok     { color:var(--ok-c); }
+.anual-total-val.warn   { color:var(--warn); }
+.anual-total-val.danger { color:var(--danger); }
+.anual-row.open .anual-total-val { color:#fff; }
 .anual-chevron { font-size:16px; color:var(--fg3); text-align:center; transition:transform .2s; }
-.anual-row.open .anual-chevron { transform:rotate(180deg); color:#fff; }
-.anual-detail { display:none; padding:0 20px 16px; }
+.anual-row.open .anual-chevron { transform:rotate(180deg); color:rgba(255,255,255,.6); }
+.anual-detail { display:none; border-top:1px solid var(--border); }
 .anual-row.open .anual-detail { display:block; }
-.anual-detail table { width:100%; border-collapse:collapse; font-size:13px; }
-.anual-detail th { text-align:right; font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--fg3); padding:8px 12px 6px; border-bottom:2px solid var(--border); }
-.anual-detail th:first-child { text-align:left; }
-.anual-detail td { text-align:right; padding:9px 12px; border-bottom:1px solid var(--border); font-family:'DM Mono',monospace; color:var(--fg); }
-.anual-detail td:first-child { text-align:left; font-family:'DM Sans',sans-serif; font-weight:600; color:var(--fg2); }
-.anual-detail tr:last-child td { border-bottom:none; font-weight:700; color:var(--fg); }
-.anual-empty { padding:48px; text-align:center; color:var(--fg3); font-size:13px; }
+.anual-detail .tbl-outer { max-height:none !important; padding:0 24px 20px; overflow:visible; }
+.anual-empty { padding:60px; text-align:center; color:var(--fg3); font-size:13px; }
+.anual-partial { font-size:10px; font-weight:400; color:var(--fg3); margin-left:8px; vertical-align:middle; }
+.anual-row.open .anual-partial { color:rgba(255,255,255,.4); }
 </style>
 
 <header>
@@ -4117,78 +4127,99 @@ function renderAnual() {
   const NM = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
   const now = new Date();
   const ano = now.getFullYear();
-  const mesAtual = now.getMonth() + 1; // 1-12
+  const mesAtual = now.getMonth() + 1;
+  const ano2 = String(ano).slice(2);
+  const anoAnt2 = String(ano - 1).slice(2);
 
-  document.getElementById('anual-year-label').textContent = `Realizado — ${ano}`;
+  document.getElementById('anual-year-label').textContent = 'Realizado — ' + ano;
 
-  // Meses com dados (1 até mês atual)
-  const meses = [];
-  for (let m = 1; m <= mesAtual; m++) meses.push(m);
+  const META_M = {total:92000,'05KG':28000,'10KG':29000,'20KG':15000,'40KG':20000};
+  const SKUS = ['05KG','10KG','20KG','40KG'];
+  const fmtN = n => Number(n||0).toLocaleString('pt-BR');
+  const pctStA = p => p>=100?'ok':p>=85?'warn':'danger';
 
-  if (meses.length === 0 || Object.keys(mesData).length === 0) {
-    container.innerHTML = '<div class="anual-empty">Dados não disponíveis. Aguarde a próxima atualização automática.</div>';
+  if (Object.keys(mesData).length === 0) {
+    container.innerHTML = '<div class="anual-empty">Aguardando próxima atualização automática (6h ou 18h).</div>';
     return;
   }
-
-  const fmt = n => Number(n || 0).toLocaleString('pt-BR');
-  const SKUS = ['05KG','10KG','20KG','40KG'];
 
   let html = '';
-  // Ordem decrescente — mês mais recente no topo
-  [...meses].reverse().forEach(m => {
+  for (let m = mesAtual; m >= 1; m--) {
     const d = mesData[m] || {};
-    const total = d.total || 0;
-    const lbl = `${NM[m-1]}/${String(ano).slice(2)}`;
+    const lbl = NM[m-1] + '/' + ano2;
+    const lblAP = NM[m-1] + '/' + anoAnt2;
     const isCurrent = m === mesAtual;
+    const total = d.total || 0;
+    const totalPct = META_M.total > 0 ? Math.round(total / META_M.total * 100) : 0;
+    const totalSt = pctStA(totalPct);
 
-    html += `<div class="anual-row" id="anual-row-${m}">
-      <div class="anual-row-head" onclick="toggleAnual(${m})">
-        <div>
-          <div class="anual-mes-name">${lbl}${isCurrent ? ' <span style="font-size:10px;font-weight:400;opacity:.7">(parcial)</span>' : ''}</div>
-        </div>
-        <div class="anual-col">
-          <div class="anual-label">05KG</div>
-          <div class="anual-vol">${fmt(d['05KG'])}</div>
-        </div>
-        <div class="anual-col">
-          <div class="anual-label">10KG</div>
-          <div class="anual-vol">${fmt(d['10KG'])}</div>
-        </div>
-        <div class="anual-col">
-          <div class="anual-label">20KG + 40KG</div>
-          <div class="anual-vol">${fmt((d['20KG']||0)+(d['40KG']||0))}</div>
-        </div>
-        <div class="anual-col">
-          <div class="anual-label">Total</div>
-          <div class="anual-vol total">${fmt(total)}</div>
-        </div>
-        <div class="anual-chevron">▾</div>
-      </div>
-      <div class="anual-detail">
-        <table>
-          <thead><tr>
-            <th>Produto</th>
-            <th>Realizado</th>
-            <th>% do Total</th>
-          </tr></thead>
-          <tbody>
-            ${SKUS.map(sku => {
-              const v = d[sku] || 0;
-              const pct = total > 0 ? (v/total*100).toFixed(1) : '—';
-              return `<tr><td>Gelo ${sku}</td><td>${fmt(v)}</td><td>${total > 0 ? pct+'%' : '—'}</td></tr>`;
-            }).join('')}
-            <tr><td>Total</td><td>${fmt(total)}</td><td>100%</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>`;
-  });
+    const skuHeadCols = SKUS.map(s => {
+      const v = d[s] || 0;
+      const pct = META_M[s] > 0 ? Math.round(v/META_M[s]*100) : 0;
+      const st = pctStA(pct);
+      return '<div class="anual-sku-col">'
+        + '<div class="anual-sku-lbl">'+s+'</div>'
+        + '<div class="anual-sku-val '+st+'">'+fmtN(v)+'</div>'
+        + '<div class="anual-sku-pct">'+pct+'%</div>'
+        + '</div>';
+    }).join('');
 
-  if (!html) {
-    container.innerHTML = '<div class="anual-empty">Nenhum dado disponível.</div>';
-    return;
+    const tRows = SKUS.map(s => {
+      const v = d[s] || 0;
+      const meta = META_M[s];
+      const pct = meta > 0 ? Math.round(v/meta*100) : 0;
+      const st = pctStA(pct);
+      const barC = st==='ok'?'#00A850':st==='warn'?'#F0A500':'#B52B1A';
+      return '<tr class="s-'+st+'">'
+        + '<td><div class="cell-name"><div class="prod-name">Gelo '+s+'</div></div></td>'
+        + '<td><div class="cell">'+fmtN(meta)+'</div></td>'
+        + '<td><div class="cell cell-acum">'+fmtN(v)+'</div></td>'
+        + '<td><div class="cell"><div class="tend-wrap"><span class="tend-num">'+pct+'%</span>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:'+Math.min(pct,100)+'%;background:'+barC+';"></div></div>'
+        + '</div></div></td>'
+        + '<td><div class="cell ap-num">—</div></td>'
+        + '</tr>';
+    }).join('');
+
+    const tFootBarC = totalSt==='ok'?'#00A850':totalSt==='warn'?'#F0A500':'#B52B1A';
+    const tFoot = '<tr class="s-'+totalSt+'" style="font-weight:700;border-top:2px solid var(--border);">'
+      + '<td><div class="cell-name"><div class="prod-name" style="font-weight:700;color:var(--fg);">Total</div></div></td>'
+      + '<td><div class="cell">'+fmtN(META_M.total)+'</div></td>'
+      + '<td><div class="cell cell-acum">'+fmtN(total)+'</div></td>'
+      + '<td><div class="cell"><div class="tend-wrap"><span class="tend-num">'+totalPct+'%</span>'
+      + '<div class="bar-track"><div class="bar-fill" style="width:'+Math.min(totalPct,100)+'%;background:'+tFootBarC+';"></div></div>'
+      + '</div></div></td>'
+      + '<td><div class="cell ap-num">—</div></td>'
+      + '</tr>';
+
+    html += '<div class="anual-row" id="anual-row-'+m+'">'
+      + '<div class="anual-row-head" onclick="toggleAnual('+m+')">'
+      + '<div><span class="anual-mes-name">'+lbl+'</span>'+(isCurrent?'<span class="anual-partial">(parcial)</span>':'')+'</div>'
+      + skuHeadCols
+      + '<div class="anual-total-col">'
+      + '<div class="anual-sku-lbl">Total</div>'
+      + '<div class="anual-total-val '+totalSt+'">'+fmtN(total)+'</div>'
+      + '<div class="anual-sku-pct">'+totalPct+'% da meta</div>'
+      + '</div>'
+      + '<div class="anual-chevron">▾</div>'
+      + '</div>'
+      + '<div class="anual-detail">'
+      + '<div class="tbl-outer" style="max-height:none;overflow:visible;padding:0 24px 20px;">'
+      + '<div class="tbl-wrap"><table>'
+      + '<thead><tr>'
+      + '<th style="text-align:left;">Produto</th>'
+      + '<th>Meta Mensal</th>'
+      + '<th>Realizado</th>'
+      + '<th>% Real / Meta</th>'
+      + '<th>Ano Passado <span class="th-sub">'+lblAP+'</span></th>'
+      + '</tr></thead>'
+      + '<tbody>'+tRows+tFoot+'</tbody>'
+      + '</table></div></div>'
+      + '</div>'
+      + '</div>';
   }
-  container.innerHTML = html;
+
+  container.innerHTML = html || '<div class="anual-empty">Nenhum dado disponível.</div>';
 }
 
 function toggleAnual(m) {
