@@ -966,6 +966,23 @@ async function loadVolumesFromSupabase() {
       }
     } catch(e) { console.warn('SC load error:', e); }
 
+    // Carrega clientes_queda do Supabase para atualizar datas do modal
+    try {
+      const { data: quedaData } = await _sb.from('clientes_queda')
+        .select('codigo,notas_anterior,atualizado_em').order('id', {ascending:true});
+      if (quedaData && quedaData.length > 0) {
+        window._QUEDA_SB = {};
+        quedaData.forEach(r => {
+          const n = r.notas_anterior;
+          // notas_anterior armazena ultima_compra como YYYYMMDD (integer)
+          if (n && n > 10000000) {
+            const s = String(n);
+            window._QUEDA_SB[r.codigo] = s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8);
+          }
+        });
+      }
+    } catch(e) { console.warn('Queda SB load error:', e); }
+
     // Re-renderiza as abas que dependem de DATA
     renderTendencia && renderTendencia();
     renderMetas && renderMetas();
@@ -2317,7 +2334,7 @@ function openQueadaModal(idx) {
     }).join('')+'</div>';
   const histHtml='<div class="m-sec-lbl">Histórico</div>'
     +'<div class="qm-hist">'
-    +'<div class="qm-hist-card"><div class="qm-h-lbl">Últ. Compra '+LBL_MES+'</div><div class="qm-h-val">'+(qFmtDate(c.ultimo)||'—')+'</div></div>'
+    +'<div class="qm-hist-card"><div class="qm-h-lbl">Últ. Compra '+LBL_MES+'</div><div class="qm-h-val">'+(qFmtDate((window._QUEDA_SB&&window._QUEDA_SB[c.cod])||c.ultimo)||'—')+'</div></div>'
     +'<div class="qm-hist-card"><div class="qm-h-lbl">Próx. Estimada</div><div class="qm-h-val c-blue">'+(qFmtDate(c.proximo)||'—')+'</div></div>'
     +'<div class="qm-hist-card"><div class="qm-h-lbl">Δ m/m</div><div class="qm-h-val '+(c.dm_m===null?'c-na':(c.dm_m<=-10?'c-danger':(c.dm_m>=10?'c-ok':'')))+'">'+(c.dm_m!==null?(c.dm_m>=0?'+':'')+c.dm_m.toFixed(1)+'%':'—')+'</div></div>'
     +'<div class="qm-hist-card"><div class="qm-h-lbl">Real '+LBL_MES_AA+'</div><div class="qm-h-val '+(c.nov25?'':'c-na')+'">'+(c.nov25?fmt(c.nov25):'sem hist.')+'</div></div>'
