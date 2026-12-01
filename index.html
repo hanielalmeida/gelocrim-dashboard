@@ -1555,6 +1555,16 @@ function renderCalendario() {
   if (!calCont) return;
   calCont.innerHTML = '';
   atualizaRECALC();
+
+  // Offset: insere células vazias antes do dia 1 para alinhar com o dia da semana correto
+  const DS_MAP = {Dom:0,Seg:1,Ter:2,Qua:3,Qui:4,Sex:5,'Sáb':6};
+  const firstDow = CAL.length > 0 ? (DS_MAP[CAL[0].ds] ?? 0) : 0;
+  for (let i = 0; i < firstDow; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'cal-day dom';
+    calCont.appendChild(sp);
+  }
+
   CAL.forEach(c => {
     const div = document.createElement('div');
     const isHoje=c.d===getHOJE(), isFut=!c.real&&!isHoje&&c.peso===1, isDom=c.peso===0;
