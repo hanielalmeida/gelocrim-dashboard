@@ -553,6 +553,13 @@ footer span { font-size:11px; color:var(--fg3); }
 .anual-detail .tbl-outer { max-height:none !important; padding:16px 28px 24px; overflow:visible; }
 .anual-detail .tbl-wrap { border-radius:8px; overflow:hidden; }
 .anual-empty { padding:80px; text-align:center; color:var(--fg3); font-size:13px; }
+/* Sem compra badge */
+.sem-mes-ok   { display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--ok-l);color:var(--ok-c); }
+.sem-mes-warn { display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--warn-l);color:var(--warn); }
+.sem-mes-dang { display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--danger-l);color:var(--danger); }
+/* Aviso virada de mês */
+.queda-modo-banner { padding:10px 24px;background:#FFF3CD;border-bottom:1px solid #FFD966;font-size:12px;font-weight:600;color:#7A5300;display:flex;align-items:center;gap:8px; }
+.queda-modo-banner span { font-weight:400; }
 /* var a/a tag */
 .vaa-pos { color:var(--ok-c); font-weight:700; }
 .vaa-neg { color:var(--danger); font-weight:700; }
@@ -658,6 +665,9 @@ footer span { font-size:11px; color:var(--fg3); }
 
 <!-- ═══ TAB 3: CLIENTES EM QUEDA ═══ -->
 <div class="tab-pane" id="tab-queda">
+<div id="queda-modo-banner" style="display:none;" class="queda-modo-banner">
+  ⚠️ <strong>Modo virada de mês</strong> <span id="queda-modo-desc">Comparando mês anterior vs retrasado — dados do mês atual ainda insuficientes</span>
+</div>
 
 <div class="kpi-strip" id="kpi-queda"></div>
 
@@ -687,6 +697,7 @@ footer span { font-size:11px; color:var(--fg3); }
           <th style="text-align:left;padding-left:24px;cursor:pointer;" data-sort="nome" onclick="sortQueda('nome')">Cliente <span class="sort-arrow" id="sa-nome"></span><span class="th-sub">badge = gatilho da queda</span></th>
           <th style="cursor:pointer;" data-sort="ultimo" onclick="sortQueda('ultimo')">Últ. Compra <span class="sort-arrow" id="sa-ultimo"></span><span class="th-sub" id="th-ult-mes">em —</span></th>
           <th style="cursor:pointer;" data-sort="proximo" onclick="sortQueda('proximo')">Próx. Est. <span class="sort-arrow" id="sa-proximo"></span><span class="th-sub">histórico 90d</span></th>
+          <th id="th-sem-mes" style="cursor:pointer;" onclick="sortQueda('dias_sem_mes')">Sem compra <span class="sort-arrow" id="sa-dias_sem_mes"></span><span class="th-sub" id="th-sem-mes-lbl">em —</span></th>
           <th id="th-acum-mes" style="cursor:pointer;" onclick="sortQueda('acum')">Acum — <span class="sort-arrow" id="sa-acum"></span><span class="th-sub">realizado 2–d{dia}/mês</span></th>
           <th id="th-tend-mes" style="cursor:pointer;" onclick="sortQueda('tend')">Tend — <span class="sort-arrow" id="sa-tend"></span><span class="th-sub">projeção do mês</span></th>
           <th class="th-aa" id="th-real-aa" style="cursor:pointer;" onclick="sortQueda('nov25')">Real — <span class="sort-arrow" id="sa-nov25"></span><span class="th-sub">mesmo mês ano ant.</span></th>
@@ -905,6 +916,19 @@ async function loadVolumesFromSupabase() {
     renderTendencia && renderTendencia();
     renderMetas && renderMetas();
     renderCalendario && renderCalendario();
+
+    // Banner de modo virada de mês nos Clientes em Queda
+    const hj = ref.hoje || (window._HOJE_SB || 0);
+    const bannerEl = document.getElementById('queda-modo-banner');
+    if (bannerEl) {
+      if (hj <= 5 && hj >= 1) {
+        bannerEl.style.display = 'flex';
+        const desc = document.getElementById('queda-modo-desc');
+        if (desc) desc.textContent = 'Comparando novembro vs outubro — dados de dezembro ainda insuficientes (dia '+hj+'/12)';
+      } else {
+        bannerEl.style.display = 'none';
+      }
+    }
   } catch(e) { console.warn('Supabase load error:', e); }
 }
 
@@ -1044,6 +1068,7 @@ renderTendencia();
   const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
   const hj=new Date().toLocaleDateString('pt-BR');
   document.querySelectorAll('.dyn-date').forEach(e=>e.textContent=hj);
+  set('th-sem-mes-lbl','em '+LBL_MES_NOME.substring(0,3).toLowerCase()+'/'+LBL_ANO);
   set('sg-lbl-aa',LBL_MES_AA); set('sg-lbl-ant2',LBL_MES_ANT); set('sg-lbl-mes-nome',LBL_MES_NOME.toLowerCase());
   set('zr-lbl-mes',LBL_MES); set('zr-lbl-aa',LBL_MES_AA); set('zr-lbl-ant',LBL_MES_ANT); set('zr-lbl-ant2',LBL_MES_ANT2);
   set('opt-nov26',LBL_MES+'/'+LBL_ANO_LONGO+' — Detalhe por Parceiro');
@@ -1678,6 +1703,17 @@ function renderCEVHtml(cod, mixProd) {
 // ── MODAL ─────────────────────────────────────────────────────
 let _qSortCol = 'dm_m', _qSortAsc = true, _qFiltro = 'all';
 
+function qSemMesCell(c) {
+  if (!c.ultimo) return '<span style="color:var(--fg3)">-</span>';
+  const now = new Date();
+  const startMes = new Date(now.getFullYear(), now.getMonth(), 1);
+  const ultimoDate = new Date(c.ultimo);
+  if (ultimoDate >= startMes) return '<span class="sem-mes-ok">✓ comprou</span>';
+  const dias = Math.floor((now - startMes) / 86400000);
+  const cls = dias <= 4 ? 'sem-mes-warn' : 'sem-mes-dang';
+  return '<span class="'+cls+'">'+dias+'d sem compra</span>';
+}
+
 function filtroQueda(f) {
   _qFiltro = f;
   ['all','aa','mm','both'].forEach(id => {
@@ -1720,6 +1756,7 @@ function _renderQueadaTabela() {
       +'<td><div class="cell-cname"><div class="cname">'+c.nome+'</div><div style="font-size:10px;color:var(--fg3);font-family:\'DM Mono\',monospace;margin-top:2px;letter-spacing:.3px;">'+c.cod+'</div><div class="cbadges">'+qBadges(c)+'</div></div></td>'
       +'<td><div class="cell-date">'+(qFmtDate(c.ultimo)||'—')+'</div></td>'
       +'<td><div class="cell-date">'+(prox?'<span class="date-next">'+prox+'</span>':'<span class="date-na">—</span>')+'</div></td>'
+      +'<td><div class="cell" style="text-align:center;">'+qSemMesCell(c)+'</div></td>'
       +'<td><div class="cell">'+fmt(c.acum)+'</div></td>'
       +'<td><div class="cell cell-tend">'+fmt(c.tend)+'</div></td>'
       +'<td class="col-aa"><div class="cell" style="color:var(--fg2)">'+nov25cell+'</div></td>'
@@ -1733,7 +1770,7 @@ function _renderQueadaTabela() {
     const otTend=sortedOtros.reduce((s,c)=>s+c.tend,0);
     html+='<tr class="q-outros" onclick="openOutrosModal()">'
       +'<td><div class="cell-cname"><div class="outros-label"><span style="font-size:16px;color:var(--fg3);">▶</span>Outros ('+sortedOtros.length+' clientes)</div></div></td>'
-      +'<td colspan="2"></td><td><div class="cell" style="color:var(--fg3)">—</div></td>'
+      +'<td colspan="2"></td><td></td><td><div class="cell" style="color:var(--fg3)">—</div></td>'
       +'<td><div class="cell cell-tend" style="opacity:.7">'+fmt(otTend)+'</div></td>'
       +'<td class="col-aa" colspan="2"><div class="cell" style="text-align:center;color:var(--fg3);font-size:11px;">ver detalhe ▸</div></td>'
       +'<td class="col-mm" colspan="2"><div class="cell" style="text-align:center;color:var(--fg3);font-size:11px;">ver detalhe ▸</div></td>'
@@ -1748,7 +1785,7 @@ function _renderQueadaTabela() {
 function sortQueda(col) {
   if (_qSortCol === col) { _qSortAsc = !_qSortAsc; }
   else { _qSortCol = col; _qSortAsc = col === 'nome'; }
-  ['nome','ultimo','proximo','acum','tend','nov25','da_a','out26','dm_m'].forEach(c => {
+  ['nome','ultimo','proximo','dias_sem_mes','acum','tend','nov25','da_a','out26','dm_m'].forEach(c => {
     const el = document.getElementById('sa-'+c);
     if (!el) return;
     el.className = 'sort-arrow' + (c===_qSortCol?(' active '+(_qSortAsc?'asc':'desc')):'');
