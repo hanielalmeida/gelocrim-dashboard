@@ -82,7 +82,7 @@ header { background:var(--header); padding:0 max(32px,env(safe-area-inset-left,0
 .h-sub { font-size:12px; color:rgba(255,255,255,.5); margin-top:2px; }
 .h-fator { padding:18px 0; text-align:right; }
 .h-fator .lbl { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.4); }
-.h-fator .val { font-family:'DM Mono',monospace; font-size:24px; font-weight:500; color:#7EC8F5; line-height:1.1; }
+.h-fator .val { font-family:\'DM Mono\',monospace; font-size:24px; font-weight:500; color:#7EC8F5; line-height:1.1; }
 .h-fator .sub { font-size:11px; color:rgba(255,255,255,.35); }
 
 /* ── TABS ── */
@@ -101,7 +101,7 @@ header { background:var(--header); padding:0 max(32px,env(safe-area-inset-left,0
 .kpi-cell::before { content:''; position:absolute; top:0;left:0;right:0; height:3px; background:var(--green-mid); border-radius:0 0 2px 2px; opacity:.35; }
 .kpi-cell.highlight::before { opacity:1; }
 .kpi-lbl { font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--fg3); margin-bottom:10px; }
-.kpi-num { font-family:'DM Mono',monospace; font-size:32px; font-weight:500; font-variant-numeric:tabular-nums; line-height:1; color:var(--green); }
+.kpi-num { font-family:\'DM Mono\',monospace; font-size:32px; font-weight:500; font-variant-numeric:tabular-nums; line-height:1; color:var(--green); }
 .kpi-num.c-warn { color:var(--warn); }
 .kpi-num.c-danger { color:var(--danger); }
 .kpi-num.c-gold { color:var(--gold); }
@@ -133,15 +133,15 @@ tbody tr td:first-child::before { content:''; position:absolute; left:0;top:0;bo
 tr.s-ok   td:first-child::before { background:var(--green-mid); }
 tr.s-warn td:first-child::before { background:#F0A500; }
 tr.s-danger td:first-child::before { background:var(--danger); }
-.cell { padding:18px 20px; font-family:'DM Mono',monospace; font-size:16px; font-variant-numeric:tabular-nums; text-align:right; color:var(--fg); }
+.cell { padding:18px 20px; font-family:\'DM Mono\',monospace; font-size:16px; font-variant-numeric:tabular-nums; text-align:right; color:var(--fg); }
 .cell-name { padding:18px 20px 18px 32px; text-align:left; }
 .prod-name { font-family:'DM Sans',sans-serif; font-size:15px; font-weight:700; color:var(--fg); letter-spacing:.2px; }
 .cell-acum { color:var(--green); font-weight:500; }
 .tend-wrap { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
-.tend-num { font-family:'DM Mono',monospace; font-size:16px; font-variant-numeric:tabular-nums; font-weight:500; }
+.tend-num { font-family:\'DM Mono\',monospace; font-size:16px; font-variant-numeric:tabular-nums; font-weight:500; }
 .bar-track { width:100px; height:5px; background:var(--bg3); border-radius:3px; overflow:hidden; }
 .bar-fill { height:100%; border-radius:3px; }
-.badge { display:inline-flex; align-items:center; justify-content:center; padding:4px 10px; border-radius:4px; font-size:13px; font-weight:700; font-family:'DM Mono',monospace; font-variant-numeric:tabular-nums; min-width:56px; }
+.badge { display:inline-flex; align-items:center; justify-content:center; padding:4px 10px; border-radius:4px; font-size:13px; font-weight:700; font-family:\'DM Mono\',monospace; font-variant-numeric:tabular-nums; min-width:56px; }
 .b-ok     { background:var(--green-l); color:var(--green); }
 .b-warn   { background:var(--warn-l);  color:var(--warn); }
 .b-danger { background:var(--danger-l); color:var(--danger); }
@@ -162,7 +162,7 @@ footer span { font-size:11px; color:var(--fg3); }
 .meta-card.c-warn::before { background:#F0A500; }
 .meta-card.c-grey::before { background:#9AABB8; }
 .meta-card .m-lbl { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--fg3); margin-bottom:6px; }
-.meta-card .m-val { font-family:'DM Mono',monospace; font-size:22px; font-weight:500; color:var(--header); }
+.meta-card .m-val { font-family:\'DM Mono\',monospace; font-size:22px; font-weight:500; color:var(--header); }
 .meta-card .m-det { font-size:11px; color:var(--fg3); margin-top:3px; }
 
 .cal-legend { display:flex; gap:16px; margin-bottom:14px; align-items:center; flex-wrap:wrap; }
@@ -187,8 +187,8 @@ footer span { font-size:11px; color:var(--fg3); }
 .day-num { font-size:13px; font-weight:700; color:var(--fg2); margin-bottom:5px; }
 .cal-day.dom .day-num { color:var(--fg3); }
 .cal-day.s-today .day-num { color:var(--green-mid); }
-.day-meta-txt { font-size:10px; color:var(--fg3); margin-bottom:2px; font-family:'DM Mono',monospace; }
-.day-real-txt { font-family:'DM Mono',monospace; font-size:14px; font-weight:600; color:var(--header); }
+.day-meta-txt { font-size:10px; color:var(--fg3); margin-bottom:2px; font-family:\'DM Mono\',monospace; }
+.day-real-txt { font-family:\'DM Mono\',monospace; font-size:14px; font-weight:600; color:var(--header); }
 .cal-day.s-ok   .day-real-txt { color:var(--ok-c); }
 .cal-day.s-warn .day-real-txt { color:var(--warn); }
 .cal-day.s-danger .day-real-txt { color:var(--danger); }
@@ -219,7 +219,7 @@ footer span { font-size:11px; color:var(--fg3); }
 .m-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
 .m-kpi { background:var(--bg2); border-radius:8px; padding:8px 10px; text-align:center; }
 .m-kpi .lbl { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--fg3); margin-bottom:4px; }
-.m-kpi .val { font-family:'DM Mono',monospace; font-size:22px; font-weight:600; color:var(--header); }
+.m-kpi .val { font-family:\'DM Mono\',monospace; font-size:22px; font-weight:600; color:var(--header); }
 .m-kpi .val.ok     { color:var(--ok-c); }
 .m-kpi .val.warn   { color:var(--warn); }
 .m-kpi .val.danger { color:var(--danger); }
@@ -230,14 +230,14 @@ footer span { font-size:11px; color:var(--fg3); }
 .prod-card { border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
 .prod-card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
 .prod-card-name { font-size:13px; font-weight:700; color:var(--header); }
-.prod-pct { font-family:'DM Mono',monospace; font-size:12px; font-weight:700; padding:3px 10px; border-radius:4px; }
+.prod-pct { font-family:\'DM Mono\',monospace; font-size:12px; font-weight:700; padding:3px 10px; border-radius:4px; }
 .pct-ok     { background:var(--ok-l);    color:var(--ok-c); }
 .pct-warn   { background:var(--warn-l);  color:var(--warn); }
 .pct-danger { background:var(--danger-l); color:var(--danger); }
 .pct-blue   { background:var(--green-l); color:var(--green-mid); }
 .prod-nums { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:8px; }
 .pn-lbl { font-size:9px; color:var(--fg3); letter-spacing:.5px; }
-.pn-val { font-family:'DM Mono',monospace; font-size:13px; font-weight:500; color:var(--fg); }
+.pn-val { font-family:\'DM Mono\',monospace; font-size:13px; font-weight:500; color:var(--fg); }
 .p-track { height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
 .p-track-f { height:100%; border-radius:2px; }
 
@@ -246,7 +246,7 @@ footer span { font-size:11px; color:var(--fg3); }
 .recalc-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid rgba(30,112,184,.1); font-size:12px; }
 .recalc-row:last-child { border-bottom:none; padding-bottom:0; }
 .rc-prod { color:var(--fg2); }
-.rc-val { font-family:'DM Mono',monospace; font-weight:600; color:var(--green-mid); }
+.rc-val { font-family:\'DM Mono\',monospace; font-weight:600; color:var(--green-mid); }
 
 /* ══════════════════════════════════════════
    RESPONSIVO — detecção automática por viewport
@@ -402,7 +402,7 @@ footer span { font-size:11px; color:var(--fg3); }
 #tab-queda .ck-aa { background:var(--danger-l); color:var(--danger); }
 #tab-queda .ck-mm { background:var(--warn-l); color:var(--warn); }
 /* date cells */
-#tab-queda .cell-date { padding:14px 16px; font-family:'DM Mono',monospace; font-size:12px; text-align:center; color:var(--fg2); }
+#tab-queda .cell-date { padding:14px 16px; font-family:\'DM Mono\',monospace; font-size:12px; text-align:center; color:var(--fg2); }
 #tab-queda .date-next { color:var(--green-mid); font-weight:600; }
 #tab-queda .date-na   { color:var(--fg3); }
 /* delta */
@@ -422,13 +422,13 @@ footer span { font-size:11px; color:var(--fg3); }
 /* modal queda — produto cards */
 .qm-prod-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
 .qm-prod-card { border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
-.qm-vol { font-family:'DM Mono',monospace; font-size:18px; font-weight:600; color:var(--header); }
+.qm-vol { font-family:\'DM Mono\',monospace; font-size:18px; font-weight:600; color:var(--header); }
 .qm-vol.zero { color:var(--fg3); font-size:14px; }
 /* modal queda — histórico grid */
 .qm-hist { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
 .qm-hist-card { background:var(--bg2); border-radius:8px; padding:7px 10px; text-align:center; }
 .qm-h-lbl { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--fg3); margin-bottom:3px; }
-.qm-h-val { font-family:'DM Mono',monospace; font-size:17px; font-weight:500; color:var(--header); line-height:1.1; }
+.qm-h-val { font-family:\'DM Mono\',monospace; font-size:17px; font-weight:500; color:var(--header); line-height:1.1; }
 .qm-h-val.c-danger { color:var(--danger); }
 .qm-h-val.c-ok     { color:var(--ok-c); }
 .qm-h-val.c-blue   { color:var(--green-mid); }
@@ -463,8 +463,8 @@ footer span { font-size:11px; color:var(--fg3); }
 #tab-base .tbl-wrap  { overflow:visible; border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
 #tab-base table      { min-width:700px; }
 #tab-base thead th   { position:sticky; top:0; z-index:10; }
-.bd-fat { font-family:'DM Mono',monospace; color:var(--ok-c); font-weight:600; }
-.bd-vol { font-family:'DM Mono',monospace; color:var(--green); }
+.bd-fat { font-family:\'DM Mono\',monospace; color:var(--ok-c); font-weight:600; }
+.bd-vol { font-family:\'DM Mono\',monospace; color:var(--green); }
 
 /* ── SEM COMPRAS ── */
 .sg-btn {
@@ -487,7 +487,7 @@ footer span { font-size:11px; color:var(--fg3); }
 #tab-zerados thead th   { position:sticky; top:0; z-index:10; }
 .dias-badge {
   display:inline-flex; align-items:center; justify-content:center;
-  padding:3px 9px; border-radius:4px; font-family:'DM Mono',monospace;
+  padding:3px 9px; border-radius:4px; font-family:\'DM Mono\',monospace;
   font-size:12px; font-weight:700; white-space:nowrap;
 }
 .dias-alto   { background:var(--danger-l); color:var(--danger); }
@@ -523,7 +523,7 @@ footer span { font-size:11px; color:var(--fg3); }
 .anual-sep { background:transparent; }
 .anual-sku-lbl { font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--fg3); margin-bottom:6px; }
 .anual-row.open .anual-sku-lbl { color:rgba(255,255,255,.45); }
-.anual-sku-val { font-family:'DM Mono',monospace; font-size:15px; font-weight:600; color:var(--fg2); }
+.anual-sku-val { font-family:\'DM Mono\',monospace; font-size:15px; font-weight:600; color:var(--fg2); }
 .anual-row.open .anual-sku-val { color:rgba(255,255,255,.9); }
 .anual-sku-val.ok     { color:var(--ok-c); }
 .anual-sku-val.warn   { color:var(--warn); }
@@ -539,7 +539,7 @@ footer span { font-size:11px; color:var(--fg3); }
 .anual-total-col { text-align:right; padding-left:20px; }
 .anual-total-lbl { font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--fg3); margin-bottom:4px; }
 .anual-row.open .anual-total-lbl { color:rgba(255,255,255,.45); }
-.anual-total-val { font-family:'DM Mono',monospace; font-size:22px; font-weight:700; }
+.anual-total-val { font-family:\'DM Mono\',monospace; font-size:22px; font-weight:700; }
 .anual-total-val.ok     { color:var(--ok-c); }
 .anual-total-val.warn   { color:var(--warn); }
 .anual-total-val.danger { color:var(--danger); }
@@ -569,7 +569,7 @@ footer span { font-size:11px; color:var(--fg3); }
 .rupt-dang { display:inline-flex;align-items:center;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--danger-l);color:var(--danger); }
 .padrao-pill { display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;background:var(--bg3);color:var(--fg2);letter-spacing:.3px; }
 .rota-txt { font-size:11px;color:var(--fg2); }
-.fat-num { font-family:'DM Mono',monospace;color:var(--fg2); }
+.fat-num { font-family:\'DM Mono\',monospace;color:var(--fg2); }
 #zerados-tbl-outer { max-height:calc(100vh - 220px); overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 max(24px,env(safe-area-inset-left,0px)); }
 #tab-zerados table { min-width:950px; }
 </style>
@@ -608,7 +608,7 @@ footer span { font-size:11px; color:var(--fg3); }
   <div class="section-label">Volumes por produto · mês corrente</div>
   <div style="font-size:11px;color:var(--fg3);text-align:right;line-height:1.5;">
     <div style="font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:9px;margin-bottom:2px;">Última atualização</div>
-    <div style="font-family:'DM Mono',monospace;font-size:13px;color:var(--fg2);"><span class="dyn-date">—</span></div>
+    <div style="font-family:\'DM Mono\',monospace;font-size:13px;color:var(--fg2);"><span class="dyn-date">—</span></div>
   </div>
 </div>
 <div class="toast" id="toast">✓ Comando copiado — cole no Claude para atualizar</div>
@@ -2666,7 +2666,7 @@ function _renderZeradosEnriquecido() {
     const rCls = c.ruptura === null ? '' : c.ruptura <= 7 ? 's-ok' : c.ruptura <= 14 ? 's-warn' : 's-danger';
     return '<tr class="'+rCls+'">'
       +'<td><div class="cell-cname"><div class="cname">'+c.nome+'</div>'
-      +'<div style="font-size:10px;color:var(--fg3);font-family:'DM Mono',monospace;margin-top:2px;">'+c.cod+'</div></div></td>'
+      +'<div style="font-size:10px;color:var(--fg3);font-family:\'DM Mono\',monospace;margin-top:2px;">'+c.cod+'</div></div></td>'
       +'<td><div class="cell"><span class="rota-txt">'+(c.rota||'—')+'</span></div></td>'
       +'<td><div class="cell"><span class="padrao-pill">'+(c.padrao||'—')+'</span></div></td>'
       +'<td><div class="cell-date">'+_fmtDateSC2(c.ultima)+'</div></td>'
@@ -2718,8 +2718,8 @@ function _renderZeradosLegado() {
     const cols = isSaz
       ? '<td><div class="cell">'+fmt(c.vol_out26)+'</div></td><td><div class="cell ap-num">'+fmt(c.vol_set26)+'</div></td><td><div class="cell">'+fmt(c.vol_12m)+'</div></td>'
       : '<td><div class="cell ap-num">'+(c.vol_nov25?fmt(c.vol_nov25):'<span style="color:var(--fg3)">—</span>')+'</div></td><td><div class="cell ap-num">'+(c.vol_2026?fmt(c.vol_2026):'<span style="color:var(--fg3)">—</span>')+'</div></td><td><div class="cell">'+fmt(c.vol_12m)+'</div></td>';
-    return '<tr class="'+diaCls+'" style="cursor:pointer;" onclick="openSCModal(''+grpAtual+'','+c.cod+')">'
-      +'<td><div class="cell-cname"><div class="cname">'+c.nome+'</div><div style="font-size:10px;color:var(--fg3);font-family:'DM Mono',monospace;margin-top:2px;letter-spacing:.3px;">'+c.cod+'</div></div></td>'
+    return '<tr class="'+diaCls+'" style="cursor:pointer;" onclick="openSCModal(\''+grpAtual+'\','+c.cod+')">'
+      +'<td><div class="cell-cname"><div class="cname">'+c.nome+'</div><div style="font-size:10px;color:var(--fg3);font-family:\'DM Mono\',monospace;margin-top:2px;letter-spacing:.3px;">'+c.cod+'</div></div></td>'
       +'<td><div class="cell-date">'+qFmtDateSC(c.ultimo)+'</div></td>'
       +'<td><div class="cell">'+diasBadge(c.dias)+'</div></td>'
       +cols+'</tr>';
@@ -2919,7 +2919,7 @@ renderZerados = function() {
 
   const rows = SC_TRATADOS.map((c,ci) =>
     `<tr class="${rowCls(c.status)}" style="cursor:pointer;" onclick="openSCTratadoModal(${ci})">
-      <td><div class="cell-cname"><div class="cname">${c.nome}</div><div style="font-size:10px;color:var(--fg3);font-family:'DM Mono',monospace;margin-top:2px;">${c.cod}</div></div></td>
+      <td><div class="cell-cname"><div class="cname">${c.nome}</div><div style="font-size:10px;color:var(--fg3);font-family:\'DM Mono\',monospace;margin-top:2px;">${c.cod}</div></div></td>
       <td><div class="cell" style="font-size:12px;color:var(--fg3);">${grupoLabel(c.grupo)}</div></td>
       <td><div class="cell">${statusBadge(c.status)}${c.novo?'<div style="font-size:10px;color:var(--fg3);margin-top:3px;">→ Cód. '+c.novo+'</div>':''}</div></td>
       <td><div class="cell">${diasBadge(c.dias)}</div></td>
@@ -3085,7 +3085,7 @@ renderZerados = function() {
       ? '<span class="badge b-warn" style="font-size:11px;">Ativo '+LBL_MES_ANT+'</span>'
       : '<span class="badge b-danger" style="font-size:11px;">Inativo</span>';
     return `<tr class="${st}" style="cursor:pointer;" onclick="openSCModal('nov25',${c.cod})">
-      <td><div class="cell-cname"><div class="cname">${c.nome}</div><div style="font-size:10px;color:var(--fg3);font-family:'DM Mono',monospace;margin-top:2px;letter-spacing:.3px;">${c.cod}</div></div></td>
+      <td><div class="cell-cname"><div class="cname">${c.nome}</div><div style="font-size:10px;color:var(--fg3);font-family:\'DM Mono\',monospace;margin-top:2px;letter-spacing:.3px;">${c.cod}</div></div></td>
       <td><div class="cell-date">${qFmtDateSC(c.ultimo_nov25)}</div></td>
       <td><div class="cell-date">${qFmtDateSC(c.ultima_compra)}</div></td>
       <td><div class="cell">${diasBadge(c.dias)}</div></td>
@@ -4146,8 +4146,8 @@ function renderBase() {
     ].map(k=>`<div class="kpi-cell${k.hi?' highlight':''}"><div class="kpi-lbl">${k.lbl}</div><div class="kpi-num">${k.val}</div></div>`).join('');
 
     rows = data.map(r => `<tr>
-      <td><div class="cell" style="text-align:left;padding-left:32px;font-size:13px;font-family:'DM Mono',monospace;">${r[5]}</div></td>
-      <td><div class="cell" style="text-align:right;padding-right:8px;font-size:12px;color:var(--fg3);font-family:'DM Mono',monospace;">${r[0]}</div></td>
+      <td><div class="cell" style="text-align:left;padding-left:32px;font-size:13px;font-family:\'DM Mono\',monospace;">${r[5]}</div></td>
+      <td><div class="cell" style="text-align:right;padding-right:8px;font-size:12px;color:var(--fg3);font-family:\'DM Mono\',monospace;">${r[0]}</div></td>
       <td><div class="cell" style="text-align:left;font-size:13px;">${r[1]}</div></td>
       <td><div class="cell" style="text-align:left;font-size:13px;">${r[2]}</div></td>
       <td><div class="cell" style="font-size:13px;">${r[3]}</div></td>
