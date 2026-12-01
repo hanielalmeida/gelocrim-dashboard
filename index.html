@@ -497,6 +497,38 @@ footer span { font-size:11px; color:var(--fg3); }
   #tab-zerados .cell-cname { position:sticky; left:0; background:#fff; z-index:2; box-shadow:2px 0 6px rgba(0,0,0,.06); }
   #tab-zerados thead th:first-child { position:sticky; left:0; z-index:11; box-shadow:2px 0 6px rgba(0,0,0,.12); }
 }
+
+/* ── REALIZADO ANUAL ── */
+#tab-anual .anual-wrap { padding:24px max(32px,env(safe-area-inset-left,0px)); max-width:900px; }
+#tab-anual .anual-year-label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--fg3); margin-bottom:16px; }
+.anual-row { border:1.5px solid var(--border); border-radius:8px; margin-bottom:10px; overflow:hidden; background:#fff; }
+.anual-row-head {
+  display:grid; grid-template-columns:120px 1fr 1fr 1fr 36px;
+  align-items:center; padding:14px 20px; cursor:pointer;
+  transition:background .15s; gap:12px;
+}
+.anual-row-head:hover { background:var(--bg2); }
+.anual-row.open .anual-row-head { background:var(--header); color:#fff; }
+.anual-row.open .anual-row-head .anual-mes-name { color:#fff; }
+.anual-row.open .anual-row-head .anual-vol { color:rgba(255,255,255,.85); }
+.anual-row.open .anual-row-head .anual-label { color:rgba(255,255,255,.6); }
+.anual-mes-name { font-weight:700; font-size:14px; color:var(--fg); }
+.anual-col { text-align:right; }
+.anual-label { font-size:10px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:var(--fg3); margin-bottom:2px; }
+.anual-vol { font-family:'DM Mono',monospace; font-size:14px; color:var(--fg); }
+.anual-vol.total { font-size:16px; font-weight:700; color:var(--green); }
+.anual-row.open .anual-vol.total { color:#fff; }
+.anual-chevron { font-size:16px; color:var(--fg3); text-align:center; transition:transform .2s; }
+.anual-row.open .anual-chevron { transform:rotate(180deg); color:#fff; }
+.anual-detail { display:none; padding:0 20px 16px; }
+.anual-row.open .anual-detail { display:block; }
+.anual-detail table { width:100%; border-collapse:collapse; font-size:13px; }
+.anual-detail th { text-align:right; font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--fg3); padding:8px 12px 6px; border-bottom:2px solid var(--border); }
+.anual-detail th:first-child { text-align:left; }
+.anual-detail td { text-align:right; padding:9px 12px; border-bottom:1px solid var(--border); font-family:'DM Mono',monospace; color:var(--fg); }
+.anual-detail td:first-child { text-align:left; font-family:'DM Sans',sans-serif; font-weight:600; color:var(--fg2); }
+.anual-detail tr:last-child td { border-bottom:none; font-weight:700; color:var(--fg); }
+.anual-empty { padding:48px; text-align:center; color:var(--fg3); font-size:13px; }
 </style>
 
 <header>
@@ -521,6 +553,7 @@ footer span { font-size:11px; color:var(--fg3); }
   <button class="tab-btn" onclick="switchTab('queda',this)">Clientes em Queda <span id="queda-nav-ct" style="background:var(--danger);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:5px;vertical-align:middle;"></span></button>
   <button class="tab-btn" onclick="switchTab('zerados',this)">Sem Compras <span id="zerados-nav-ct" style="background:#8A6000;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:5px;vertical-align:middle;">213</span></button>
   <button class="tab-btn" onclick="switchTab('base',this);setTimeout(renderBase,50)">Base de Dados</button>
+  <button class="tab-btn" onclick="switchTab('anual',this);setTimeout(renderAnual,50)">Realizado Anual</button>
 </div>
 
 <!-- ═══ TAB 1: TENDÊNCIA ═══ -->
@@ -738,6 +771,14 @@ footer span { font-size:11px; color:var(--fg3); }
 
 </div><!-- /tab-base -->
 
+<!-- ═══ TAB 7: REALIZADO ANUAL ═══ -->
+<div class="tab-pane" id="tab-anual">
+  <div class="anual-wrap">
+    <div class="anual-year-label" id="anual-year-label">Realizado — 2026</div>
+    <div id="anual-list"><div class="anual-empty">Carregando...</div></div>
+  </div>
+</div><!-- /tab-anual -->
+
 <!-- MODAL -->
 <div class="modal-ov" id="modal-ov" onclick="if(event.target===this)closeModal()">
   <div class="modal-box">
@@ -796,6 +837,22 @@ async function loadVolumesFromSupabase() {
       const entry = CAL.find(c => c.d === dia);
       if (!entry) return;
       entry.real = {
+        total:  row.acumulado || 0,
+        '05KG': row.meta       || 0,
+        '10KG': row.ap_periodo || 0,
+        '20KG': row.ap_total   || 0,
+        '40KG': row.bonif      || 0
+      };
+    });
+
+    // Carrega dados mensais (linhas MES_XX) para Realizado Anual
+    // meta→05KG, ap_periodo→10KG, ap_total→20KG, bonif→40KG, acumulado→total
+    window._MES_DATA = {};
+    data.forEach(row => {
+      if (!row.produto || !row.produto.startsWith('MES_')) return;
+      const mes = parseInt(row.produto.slice(4), 10);
+      if (isNaN(mes)) return;
+      window._MES_DATA[mes] = {
         total:  row.acumulado || 0,
         '05KG': row.meta       || 0,
         '10KG': row.ap_periodo || 0,
@@ -1452,38 +1509,17 @@ const CLASSIFICADOS = new Set([1766,1781,1811,1840,1851,1922,1935,1990,2249,2394
 
 
 
-const CAL = [
-  {d:1, ds:'Dom',peso:0,real:null},
-  {d:2, ds:'Seg',peso:1,real:{total:4408,'05KG':1486,'10KG':1343,'20KG':500,'40KG':1079}},
-  {d:3, ds:'Ter',peso:1,real:{total:6034,'05KG':2349,'10KG':1641,'20KG':568,'40KG':1476}},
-  {d:4, ds:'Qua',peso:1,real:{total:3530,'05KG':795,'10KG':894,'20KG':354,'40KG':1487}},
-  {d:5, ds:'Qui',peso:1,real:{total:4167,'05KG':1162,'10KG':1652,'20KG':386,'40KG':967}},
-  {d:6, ds:'Sex',peso:1,real:{total:2127,'05KG':375,'10KG':521,'20KG':287,'40KG':944}},
-  {d:7, ds:'Sáb',peso:1,real:{total:240,'05KG':65,'10KG':66,'20KG':-82,'40KG':191}},
-  {d:8, ds:'Dom',peso:0,real:null},
-  {d:9, ds:'Seg',peso:1,real:{total:5772,'05KG':2367,'10KG':1720,'20KG':773,'40KG':912}},
-  {d:10, ds:'Ter',peso:1,real:{total:3738,'05KG':1853,'10KG':1165,'20KG':452,'40KG':268}},
-  {d:11, ds:'Qua',peso:1,real:{total:2094,'05KG':428,'10KG':817,'20KG':344,'40KG':505}},
-  {d:12, ds:'Qui',peso:1,real:{total:3476,'05KG':1502,'10KG':997,'20KG':356,'40KG':621}},
-  {d:13, ds:'Sex',peso:1,real:{total:2197,'05KG':249,'10KG':574,'20KG':323,'40KG':1051}},
-  {d:14, ds:'Sáb',peso:1,real:{total:352,'05KG':70,'10KG':230,'20KG':-4,'40KG':56}},
-  {d:15, ds:'Dom',peso:0,real:null},
-  {d:16, ds:'Seg',peso:1,real:{total:7349,'05KG':3048,'10KG':2431,'20KG':851,'40KG':1019}},
-  {d:17, ds:'Ter',peso:1,real:{total:4533,'05KG':1988,'10KG':1439,'20KG':358,'40KG':748}},
-  {d:18, ds:'Qua',peso:1,real:{total:3331,'05KG':993,'10KG':951,'20KG':553,'40KG':834}},
-  {d:19, ds:'Qui',peso:1,real:{total:1834,'05KG':415,'10KG':509,'20KG':204,'40KG':961}},
-  {d:20, ds:'Sex',peso:1,real:{total:2317,'05KG':880,'10KG':752,'20KG':176,'40KG':509}},
-  {d:21, ds:'Sáb',peso:1,real:{total:-375,'05KG':203,'10KG':261,'20KG':101,'40KG':38}},
-  {d:22, ds:'Dom',peso:0,real:{total:240,'05KG':90,'10KG':85,'20KG':45,'40KG':20}},
-  {d:23, ds:'Seg',peso:1,real:null},
-  {d:24, ds:'Ter',peso:1,real:null},
-  {d:25, ds:'Qua',peso:1,real:null},
-  {d:26, ds:'Qui',peso:1,real:null},
-  {d:27, ds:'Sex',peso:1,real:null},
-  {d:28, ds:'Sáb',peso:1,real:null},
-  {d:29, ds:'Dom',peso:0,real:null},
-  {d:30, ds:'Seg',peso:1,real:null},
-];
+// CAL gerado dinamicamente para o mês corrente — nunca precisa de edição manual
+(function(){
+  const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const now=new Date(), Y=now.getFullYear(), M=now.getMonth();
+  const days=new Date(Y,M+1,0).getDate();
+  window.CAL=[];
+  for(let d=1;d<=days;d++){
+    const dow=new Date(Y,M,d).getDay();
+    window.CAL.push({d, ds:DS[dow], peso:dow===0?0:1, real:null});
+  }
+})();
 
 function metaOrig(prod) { return META_MES[prod] / DIAS_UTEIS; }
 function acumReal(prod) { return CAL.filter(c=>c.d<getHOJE()&&c.real).reduce((s,c)=>s+(c.real[prod]||0),0); }
@@ -4062,6 +4098,93 @@ const CEV2 = {
   16814:[{cod:347,prod:"CONSERVADOR 575LT ZERO GRAU",caps:{"05KG":35}}],
   16844:[{cod:311,prod:"CAMARA ZERO GRAU MEDIO VERTIC",caps:{"05KG":30,"10KG":30,"20KG":13}}],
 };
+
+// ── REALIZADO ANUAL ───────────────────────────────────────────────────────
+function renderAnual() {
+  const container = document.getElementById('anual-list');
+  if (!container) return;
+  const mesData = window._MES_DATA || {};
+  const NM = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const now = new Date();
+  const ano = now.getFullYear();
+  const mesAtual = now.getMonth() + 1; // 1-12
+
+  document.getElementById('anual-year-label').textContent = `Realizado — ${ano}`;
+
+  // Meses com dados (1 até mês atual)
+  const meses = [];
+  for (let m = 1; m <= mesAtual; m++) meses.push(m);
+
+  if (meses.length === 0 || Object.keys(mesData).length === 0) {
+    container.innerHTML = '<div class="anual-empty">Dados não disponíveis. Aguarde a próxima atualização automática.</div>';
+    return;
+  }
+
+  const fmt = n => Number(n || 0).toLocaleString('pt-BR');
+  const SKUS = ['05KG','10KG','20KG','40KG'];
+
+  let html = '';
+  // Ordem decrescente — mês mais recente no topo
+  [...meses].reverse().forEach(m => {
+    const d = mesData[m] || {};
+    const total = d.total || 0;
+    const lbl = `${NM[m-1]}/${String(ano).slice(2)}`;
+    const isCurrent = m === mesAtual;
+
+    html += `<div class="anual-row" id="anual-row-${m}">
+      <div class="anual-row-head" onclick="toggleAnual(${m})">
+        <div>
+          <div class="anual-mes-name">${lbl}${isCurrent ? ' <span style="font-size:10px;font-weight:400;opacity:.7">(parcial)</span>' : ''}</div>
+        </div>
+        <div class="anual-col">
+          <div class="anual-label">05KG</div>
+          <div class="anual-vol">${fmt(d['05KG'])}</div>
+        </div>
+        <div class="anual-col">
+          <div class="anual-label">10KG</div>
+          <div class="anual-vol">${fmt(d['10KG'])}</div>
+        </div>
+        <div class="anual-col">
+          <div class="anual-label">20KG + 40KG</div>
+          <div class="anual-vol">${fmt((d['20KG']||0)+(d['40KG']||0))}</div>
+        </div>
+        <div class="anual-col">
+          <div class="anual-label">Total</div>
+          <div class="anual-vol total">${fmt(total)}</div>
+        </div>
+        <div class="anual-chevron">▾</div>
+      </div>
+      <div class="anual-detail">
+        <table>
+          <thead><tr>
+            <th>Produto</th>
+            <th>Realizado</th>
+            <th>% do Total</th>
+          </tr></thead>
+          <tbody>
+            ${SKUS.map(sku => {
+              const v = d[sku] || 0;
+              const pct = total > 0 ? (v/total*100).toFixed(1) : '—';
+              return `<tr><td>Gelo ${sku}</td><td>${fmt(v)}</td><td>${total > 0 ? pct+'%' : '—'}</td></tr>`;
+            }).join('')}
+            <tr><td>Total</td><td>${fmt(total)}</td><td>100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  });
+
+  if (!html) {
+    container.innerHTML = '<div class="anual-empty">Nenhum dado disponível.</div>';
+    return;
+  }
+  container.innerHTML = html;
+}
+
+function toggleAnual(m) {
+  const row = document.getElementById('anual-row-'+m);
+  if (!row) return;
+  row.classList.toggle('open');
+}
 </script>
-</html
-  const navCt=document.getElementById('queda-nav-ct'); if(navCt) navCt.textContent=allQ.length;>
+</html>
