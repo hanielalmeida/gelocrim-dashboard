@@ -2634,8 +2634,9 @@ function _scClearFilters() {
 function _scRenderRows(list) {
   const rows = list.map(c => {
     const rCls = c.ruptura === null ? '' : c.ruptura <= 7 ? 's-ok' : c.ruptura <= 14 ? 's-warn' : 's-danger';
-    return '<tr class="'+rCls+'">'
-      +'<td><div class="cell-cname"><div class="cname">'+c.nome+'</div>'
+    const nomeDisp = _fixEnc(c.nome);
+    return '<tr class="'+rCls+'" style="cursor:pointer;" onclick="openSCEnriquecidoModal('+c.cod+')">'
+      +'<td><div class="cell-cname"><div class="cname">'+nomeDisp+'</div>'
       +'<div style="font-size:10px;color:var(--fg3);font-family:\'DM Mono\',monospace;margin-top:2px;">'+c.cod+'</div></div></td>'
       +'<td><div class="cell"><span class="rota-txt">'+(c.rota||'—')+'</span></div></td>'
       +'<td><div class="cell"><span class="padrao-pill">'+(c.padrao||'—')+'</span></div></td>'
@@ -2647,6 +2648,68 @@ function _scRenderRows(list) {
       +'</tr>';
   }).join('');
   document.getElementById('zerados-tbody').innerHTML = rows || '<tr><td colspan="8" style="padding:40px;text-align:center;color:var(--fg3)">Nenhum cliente neste filtro</td></tr>';
+}
+
+
+// ── SEM COMPRAS ENRIQUECIDO: fix encoding + modal ─────────────────────
+function _fixEnc(s) {
+  if (!s || typeof s !== 'string') return s || '';
+  try { return decodeURIComponent(escape(s)); } catch(e) { return s; }
+}
+
+function openSCEnriquecidoModal(cod) {
+  const c = (_scEnrichedAll || []).find(x => x.cod === cod);
+  if (!c) return;
+  const nome = _fixEnc(c.nome);
+  const rota = _fixEnc(c.rota) || '—';
+  const rCls = c.ruptura === null ? '' : c.ruptura <= 7 ? 'c-ok' : c.ruptura <= 14 ? 'c-warn' : 'c-danger';
+  const ruptLabel = c.ruptura === null ? '—' : (c.ruptura > 0 ? '+' : '') + c.ruptura + 'd';
+
+  const grupoMap = { sazonal: 'Padrão Sazonal', '180d': 'Inativos 180d+', aa: 'Compraram ' + LBL_MES_AA };
+  const grupoLabel = grupoMap[c.grupo] || c.grupo || '—';
+
+  const padraoBadge = p => {
+    const colors = { SEMANAL: '#1a7a4a', QUINZENAL: '#4a6fa5', MENSAL: '#8A6000' };
+    const bg = colors[p] || '#555';
+    return `<span style="background:${bg}20;color:${bg};border:1px solid ${bg}40;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;">${p}</span>`;
+  };
+
+  document.getElementById('modal-content').innerHTML =
+    '<div class="modal-head">'
+      + '<div>'
+        + '<div class="modal-date">' + nome + '</div>'
+        + '<div style="font-family:\'DM Mono\',monospace;font-size:11px;color:rgba(255,255,255,.45);margin-top:3px;">Cód. ' + c.cod + '</div>'
+        + '<div class="modal-dow" style="display:flex;gap:6px;margin-top:6px;">'
+          + (c.padrao && c.padrao !== '—' ? padraoBadge(c.padrao) : '')
+        + '</div>'
+      + '</div>'
+      + '<button class="modal-close" onclick="closeModal()">×</button>'
+    + '</div>'
+    + '<div class="modal-body">'
+      + '<div class="m-kpis">'
+        + '<div class="m-kpi"><div class="lbl">Ruptura</div><div class="val ' + rCls + '">' + ruptLabel + '</div></div>'
+        + '<div class="m-kpi"><div class="lbl">Vol. Última Venda</div><div class="val">' + fmt(c.vol) + ' un</div></div>'
+        + '<div class="m-kpi"><div class="lbl">Fat. Última Venda</div><div class="val">R$' + Number(c.fat).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</div></div>'
+      + '</div>'
+      + '<div class="m-sec-lbl" style="margin-top:16px;">Dados de Visita</div>'
+      + '<div class="qm-hist" style="flex-wrap:wrap;">'
+        + '<div class="qm-hist-card"><div class="qm-h-lbl">Rota</div><div class="qm-h-val">' + rota + '</div></div>'
+        + '<div class="qm-hist-card"><div class="qm-h-lbl">Padrão de Compra</div><div class="qm-h-val">' + (c.padrao || '—') + '</div></div>'
+        + '<div class="qm-hist-card"><div class="qm-h-lbl">Intervalo Médio</div><div class="qm-h-val">' + (c.int_dias ? c.int_dias + 'd' : '—') + '</div></div>'
+      + '</div>'
+      + '<div class="m-sec-lbl" style="margin-top:16px;">Histórico de Compras</div>'
+      + '<div class="qm-hist" style="flex-wrap:wrap;">'
+        + '<div class="qm-hist-card"><div class="qm-h-lbl">Última Venda</div><div class="qm-h-val">' + (_fmtDateSC2(c.ultima) || '—') + '</div></div>'
+        + '<div class="qm-hist-card"><div class="qm-h-lbl">Próxima Estimada</div><div class="qm-h-val">' + (_fmtDateSC2(c.proxima) || '—') + '</div></div>'
+      + '</div>'
+      + '<div class="m-sec-lbl" style="margin-top:16px;">Grupo</div>'
+      + '<div class="qm-hist">'
+        + '<div class="qm-hist-card"><div class="qm-h-lbl">Classificação SC</div><div class="qm-h-val">' + grupoLabel + '</div></div>'
+      + '</div>'
+    + '</div>';
+
+  document.getElementById('modal-ov').classList.add('open');
+  document.body.style.overflow = 'hidden';
 }
 
 function renderZerados() {
