@@ -500,45 +500,62 @@ footer span { font-size:11px; color:var(--fg3); }
 
 /* ── REALIZADO ANUAL ── */
 #tab-anual { padding-bottom:40px; }
-#tab-anual .anual-wrap { padding:0 max(32px,env(safe-area-inset-left,0px)); max-width:1100px; }
-#tab-anual .anual-year-label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--fg3); margin:20px 0 12px; }
-.anual-row { border:1.5px solid var(--border); border-radius:8px; margin-bottom:10px; overflow:hidden; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.05); }
+#tab-anual .anual-wrap { padding:0 max(32px,env(safe-area-inset-left,0px)); max-width:1200px; }
+#tab-anual .anual-year-label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--fg3); margin:24px 0 14px; }
+.anual-row { border-radius:10px; margin-bottom:12px; overflow:hidden; background:#fff;
+  box-shadow:0 2px 8px rgba(0,40,80,.07),0 0 0 1px var(--border); transition:box-shadow .15s; }
+.anual-row:hover { box-shadow:0 4px 16px rgba(0,40,80,.12),0 0 0 1.5px var(--green-mid); }
 .anual-row-head {
-  display:grid; grid-template-columns:130px repeat(4,1fr) 110px 32px;
-  align-items:center; padding:16px 24px; cursor:pointer;
-  transition:background .15s; gap:8px;
+  display:grid; grid-template-columns:160px repeat(4,1fr) 1px 140px 36px;
+  align-items:center; padding:20px 28px; cursor:pointer;
+  transition:background .15s; gap:0;
 }
 .anual-row-head:hover { background:var(--bg2); }
 .anual-row.open .anual-row-head { background:var(--header); }
-.anual-mes-name { font-weight:700; font-size:15px; color:var(--fg); }
+.anual-mes-block { border-right:1px solid var(--border); padding-right:20px; }
+.anual-row.open .anual-mes-block { border-right-color:rgba(255,255,255,.12); }
+.anual-mes-name { font-weight:700; font-size:17px; color:var(--fg); letter-spacing:-.3px; }
 .anual-row.open .anual-mes-name { color:#fff; }
-.anual-sku-col { text-align:right; }
-.anual-sku-lbl { font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--fg3); margin-bottom:4px; }
+.anual-partial { font-size:10px; font-weight:500; color:var(--fg3); display:block; margin-top:3px; letter-spacing:.3px; text-transform:uppercase; }
+.anual-row.open .anual-partial { color:rgba(255,255,255,.4); }
+.anual-sku-col { text-align:center; padding:0 8px; border-right:1px solid var(--border); }
+.anual-row.open .anual-sku-col { border-right-color:rgba(255,255,255,.08); }
+.anual-sep { background:transparent; }
+.anual-sku-lbl { font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--fg3); margin-bottom:6px; }
 .anual-row.open .anual-sku-lbl { color:rgba(255,255,255,.45); }
-.anual-sku-val { font-family:'DM Mono',monospace; font-size:14px; color:var(--fg); }
-.anual-row.open .anual-sku-val { color:rgba(255,255,255,.85); }
+.anual-sku-val { font-family:'DM Mono',monospace; font-size:15px; font-weight:600; color:var(--fg2); }
+.anual-row.open .anual-sku-val { color:rgba(255,255,255,.9); }
 .anual-sku-val.ok     { color:var(--ok-c); }
 .anual-sku-val.warn   { color:var(--warn); }
 .anual-sku-val.danger { color:var(--danger); }
 .anual-row.open .anual-sku-val.ok,
 .anual-row.open .anual-sku-val.warn,
 .anual-row.open .anual-sku-val.danger { color:#fff; }
-.anual-sku-pct { font-size:10px; color:var(--fg3); margin-top:1px; }
-.anual-row.open .anual-sku-pct { color:rgba(255,255,255,.4); }
-.anual-total-col { text-align:right; }
-.anual-total-val { font-family:'DM Mono',monospace; font-size:18px; font-weight:700; }
+.anual-sku-badge { display:inline-block; margin-top:4px; padding:1px 7px; border-radius:10px; font-size:10px; font-weight:700; }
+.anual-sku-badge.ok     { background:var(--ok-l);    color:var(--ok-c); }
+.anual-sku-badge.warn   { background:var(--warn-l);  color:var(--warn); }
+.anual-sku-badge.danger { background:var(--danger-l);color:var(--danger); }
+.anual-row.open .anual-sku-badge { background:rgba(255,255,255,.18); color:#fff; }
+.anual-total-col { text-align:right; padding-left:20px; }
+.anual-total-lbl { font-size:9px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--fg3); margin-bottom:4px; }
+.anual-row.open .anual-total-lbl { color:rgba(255,255,255,.45); }
+.anual-total-val { font-family:'DM Mono',monospace; font-size:22px; font-weight:700; }
 .anual-total-val.ok     { color:var(--ok-c); }
 .anual-total-val.warn   { color:var(--warn); }
 .anual-total-val.danger { color:var(--danger); }
 .anual-row.open .anual-total-val { color:#fff; }
-.anual-chevron { font-size:16px; color:var(--fg3); text-align:center; transition:transform .2s; }
+.anual-total-pct { font-size:11px; color:var(--fg3); margin-top:3px; font-weight:600; }
+.anual-row.open .anual-total-pct { color:rgba(255,255,255,.5); }
+.anual-chevron { font-size:18px; color:var(--fg3); text-align:center; transition:transform .2s; padding-left:8px; }
 .anual-row.open .anual-chevron { transform:rotate(180deg); color:rgba(255,255,255,.6); }
-.anual-detail { display:none; border-top:1px solid var(--border); }
+.anual-detail { display:none; border-top:1px solid var(--border); background:var(--bg2); }
 .anual-row.open .anual-detail { display:block; }
-.anual-detail .tbl-outer { max-height:none !important; padding:0 24px 20px; overflow:visible; }
-.anual-empty { padding:60px; text-align:center; color:var(--fg3); font-size:13px; }
-.anual-partial { font-size:10px; font-weight:400; color:var(--fg3); margin-left:8px; vertical-align:middle; }
-.anual-row.open .anual-partial { color:rgba(255,255,255,.4); }
+.anual-detail .tbl-outer { max-height:none !important; padding:16px 28px 24px; overflow:visible; }
+.anual-detail .tbl-wrap { border-radius:8px; overflow:hidden; }
+.anual-empty { padding:80px; text-align:center; color:var(--fg3); font-size:13px; }
+/* var a/a tag */
+.vaa-pos { color:var(--ok-c); font-weight:700; }
+.vaa-neg { color:var(--danger); font-weight:700; }
 </style>
 
 <header>
@@ -858,17 +875,30 @@ async function loadVolumesFromSupabase() {
     // Carrega dados mensais (linhas MES_XX) para Realizado Anual
     // meta→05KG, ap_periodo→10KG, ap_total→20KG, bonif→40KG, acumulado→total
     window._MES_DATA = {};
+    window._MES_AP_DATA = {};
     data.forEach(row => {
-      if (!row.produto || !row.produto.startsWith('MES_')) return;
-      const mes = parseInt(row.produto.slice(4), 10);
-      if (isNaN(mes)) return;
-      window._MES_DATA[mes] = {
-        total:  row.acumulado || 0,
-        '05KG': row.meta       || 0,
-        '10KG': row.ap_periodo || 0,
-        '20KG': row.ap_total   || 0,
-        '40KG': row.bonif      || 0
-      };
+      if (!row.produto) return;
+      if (row.produto.startsWith('MES_') && !row.produto.startsWith('MESAP_')) {
+        const mes = parseInt(row.produto.slice(4), 10);
+        if (isNaN(mes)) return;
+        window._MES_DATA[mes] = {
+          total:  row.acumulado || 0,
+          '05KG': row.meta       || 0,
+          '10KG': row.ap_periodo || 0,
+          '20KG': row.ap_total   || 0,
+          '40KG': row.bonif      || 0
+        };
+      } else if (row.produto.startsWith('MESAP_')) {
+        const mes = parseInt(row.produto.slice(6), 10);
+        if (isNaN(mes)) return;
+        window._MES_AP_DATA[mes] = {
+          total:  row.acumulado || 0,
+          '05KG': row.meta       || 0,
+          '10KG': row.ap_periodo || 0,
+          '20KG': row.ap_total   || 0,
+          '40KG': row.bonif      || 0
+        };
+      }
     });
 
     // Re-renderiza as abas que dependem de DATA
@@ -4123,20 +4153,23 @@ const CEV2 = {
 function renderAnual() {
   const container = document.getElementById('anual-list');
   if (!container) return;
-  const mesData = window._MES_DATA || {};
+  const mesData   = window._MES_DATA    || {};
+  const mesApData = window._MES_AP_DATA || {};
   const NM = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
   const now = new Date();
   const ano = now.getFullYear();
   const mesAtual = now.getMonth() + 1;
-  const ano2 = String(ano).slice(2);
-  const anoAnt2 = String(ano - 1).slice(2);
+  const ano2    = String(ano).slice(2);
+  const anoAnt  = ano - 1;
+  const anoAnt2 = String(anoAnt).slice(2);
 
   document.getElementById('anual-year-label').textContent = 'Realizado — ' + ano;
 
   const META_M = {total:92000,'05KG':28000,'10KG':29000,'20KG':15000,'40KG':20000};
   const SKUS = ['05KG','10KG','20KG','40KG'];
-  const fmtN = n => Number(n||0).toLocaleString('pt-BR');
-  const pctStA = p => p>=100?'ok':p>=85?'warn':'danger';
+  const fN = n => Number(n||0).toLocaleString('pt-BR');
+  const pSt = p => p>=100?'ok':p>=85?'warn':'danger';
+  const dVar = (v,r) => r>0 ? Math.round((v/r-1)*100) : null;
 
   if (Object.keys(mesData).length === 0) {
     container.innerHTML = '<div class="anual-empty">Aguardando próxima atualização automática (6h ou 18h).</div>';
@@ -4145,73 +4178,93 @@ function renderAnual() {
 
   let html = '';
   for (let m = mesAtual; m >= 1; m--) {
-    const d = mesData[m] || {};
-    const lbl = NM[m-1] + '/' + ano2;
+    const d  = mesData[m]   || {};
+    const ap = mesApData[m] || {};
+    const lbl   = NM[m-1] + '/' + ano2;
     const lblAP = NM[m-1] + '/' + anoAnt2;
     const isCurrent = m === mesAtual;
-    const total = d.total || 0;
+    const total   = d.total || 0;
+    const apTotal = ap.total || 0;
     const totalPct = META_M.total > 0 ? Math.round(total / META_M.total * 100) : 0;
-    const totalSt = pctStA(totalPct);
+    const totalSt  = pSt(totalPct);
+    const hasAP    = apTotal > 0;
 
-    const skuHeadCols = SKUS.map(s => {
-      const v = d[s] || 0;
+    // SKU columns in header
+    const skuCols = SKUS.map(s => {
+      const v   = d[s]  || 0;
       const pct = META_M[s] > 0 ? Math.round(v/META_M[s]*100) : 0;
-      const st = pctStA(pct);
+      const st  = pSt(pct);
       return '<div class="anual-sku-col">'
         + '<div class="anual-sku-lbl">'+s+'</div>'
-        + '<div class="anual-sku-val '+st+'">'+fmtN(v)+'</div>'
-        + '<div class="anual-sku-pct">'+pct+'%</div>'
+        + '<div class="anual-sku-val '+st+'">'+fN(v)+'</div>'
+        + '<div class="anual-sku-badge '+st+'">'+pct+'%</div>'
         + '</div>';
     }).join('');
 
+    // Expanded table rows
     const tRows = SKUS.map(s => {
-      const v = d[s] || 0;
+      const v    = d[s]  || 0;
+      const apV  = ap[s] || 0;
       const meta = META_M[s];
-      const pct = meta > 0 ? Math.round(v/meta*100) : 0;
-      const st = pctStA(pct);
+      const pct  = meta > 0 ? Math.round(v/meta*100) : 0;
+      const st   = pSt(pct);
       const barC = st==='ok'?'#00A850':st==='warn'?'#F0A500':'#B52B1A';
+      const varAA = hasAP && apV > 0 ? dVar(v, apV) : null;
+      const varHtml = varAA !== null
+        ? '<span class="'+(varAA>=0?'vaa-pos':'vaa-neg')+'">'+(varAA>=0?'+':'')+varAA+'%</span>'
+          + '<span style="font-size:10px;color:var(--fg3);margin-left:4px;">vs '+fN(apV)+'</span>'
+        : '<span style="color:var(--fg3);">—</span>';
       return '<tr class="s-'+st+'">'
         + '<td><div class="cell-name"><div class="prod-name">Gelo '+s+'</div></div></td>'
-        + '<td><div class="cell">'+fmtN(meta)+'</div></td>'
-        + '<td><div class="cell cell-acum">'+fmtN(v)+'</div></td>'
+        + '<td><div class="cell">'+fN(meta)+'</div></td>'
+        + '<td><div class="cell cell-acum">'+fN(v)+'</div></td>'
         + '<td><div class="cell"><div class="tend-wrap"><span class="tend-num">'+pct+'%</span>'
         + '<div class="bar-track"><div class="bar-fill" style="width:'+Math.min(pct,100)+'%;background:'+barC+';"></div></div>'
         + '</div></div></td>'
-        + '<td><div class="cell ap-num">—</div></td>'
+        + '<td><div class="cell ap-num">'+varHtml+'</div></td>'
         + '</tr>';
     }).join('');
 
+    const totalVarAA = hasAP && apTotal > 0 ? dVar(total, apTotal) : null;
+    const totalVarHtml = totalVarAA !== null
+      ? '<span class="'+(totalVarAA>=0?'vaa-pos':'vaa-neg')+'">'+(totalVarAA>=0?'+':'')+totalVarAA+'%</span>'
+        + '<span style="font-size:10px;color:var(--fg3);margin-left:4px;">vs '+fN(apTotal)+'</span>'
+      : '<span style="color:var(--fg3);">—</span>';
     const tFootBarC = totalSt==='ok'?'#00A850':totalSt==='warn'?'#F0A500':'#B52B1A';
     const tFoot = '<tr class="s-'+totalSt+'" style="font-weight:700;border-top:2px solid var(--border);">'
       + '<td><div class="cell-name"><div class="prod-name" style="font-weight:700;color:var(--fg);">Total</div></div></td>'
-      + '<td><div class="cell">'+fmtN(META_M.total)+'</div></td>'
-      + '<td><div class="cell cell-acum">'+fmtN(total)+'</div></td>'
+      + '<td><div class="cell">'+fN(META_M.total)+'</div></td>'
+      + '<td><div class="cell cell-acum">'+fN(total)+'</div></td>'
       + '<td><div class="cell"><div class="tend-wrap"><span class="tend-num">'+totalPct+'%</span>'
       + '<div class="bar-track"><div class="bar-fill" style="width:'+Math.min(totalPct,100)+'%;background:'+tFootBarC+';"></div></div>'
       + '</div></div></td>'
-      + '<td><div class="cell ap-num">—</div></td>'
+      + '<td><div class="cell ap-num">'+totalVarHtml+'</div></td>'
       + '</tr>';
 
     html += '<div class="anual-row" id="anual-row-'+m+'">'
       + '<div class="anual-row-head" onclick="toggleAnual('+m+')">'
-      + '<div><span class="anual-mes-name">'+lbl+'</span>'+(isCurrent?'<span class="anual-partial">(parcial)</span>':'')+'</div>'
-      + skuHeadCols
+      + '<div class="anual-mes-block">'
+      + '<div class="anual-mes-name">'+lbl+'</div>'
+      + (isCurrent?'<span class="anual-partial">parcial</span>':'')
+      + '</div>'
+      + skuCols
+      + '<div class="anual-sep"></div>'
       + '<div class="anual-total-col">'
-      + '<div class="anual-sku-lbl">Total</div>'
-      + '<div class="anual-total-val '+totalSt+'">'+fmtN(total)+'</div>'
-      + '<div class="anual-sku-pct">'+totalPct+'% da meta</div>'
+      + '<div class="anual-total-lbl">Total</div>'
+      + '<div class="anual-total-val '+totalSt+'">'+fN(total)+'</div>'
+      + '<div class="anual-total-pct">'+totalPct+'% da meta</div>'
       + '</div>'
       + '<div class="anual-chevron">▾</div>'
       + '</div>'
       + '<div class="anual-detail">'
-      + '<div class="tbl-outer" style="max-height:none;overflow:visible;padding:0 24px 20px;">'
+      + '<div class="tbl-outer" style="max-height:none;overflow:visible;padding:16px 28px 24px;">'
       + '<div class="tbl-wrap"><table>'
       + '<thead><tr>'
       + '<th style="text-align:left;">Produto</th>'
       + '<th>Meta Mensal</th>'
       + '<th>Realizado</th>'
       + '<th>% Real / Meta</th>'
-      + '<th>Ano Passado <span class="th-sub">'+lblAP+'</span></th>'
+      + '<th>'+lblAP+' <span class="th-sub">var a/a</span></th>'
       + '</tr></thead>'
       + '<tbody>'+tRows+tFoot+'</tbody>'
       + '</table></div></div>'
