@@ -563,6 +563,15 @@ footer span { font-size:11px; color:var(--fg3); }
 /* var a/a tag */
 .vaa-pos { color:var(--ok-c); font-weight:700; }
 .vaa-neg { color:var(--danger); font-weight:700; }
+/* ── SEM COMPRAS ENRIQUECIDO ── */
+.rupt-ok   { display:inline-flex;align-items:center;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--ok-l);color:var(--ok-c); }
+.rupt-warn { display:inline-flex;align-items:center;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--warn-l);color:var(--warn); }
+.rupt-dang { display:inline-flex;align-items:center;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--danger-l);color:var(--danger); }
+.padrao-pill { display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;background:var(--bg3);color:var(--fg2);letter-spacing:.3px; }
+.rota-txt { font-size:11px;color:var(--fg2); }
+.fat-num { font-family:'DM Mono',monospace;color:var(--fg2); }
+#zerados-tbl-outer { max-height:calc(100vh - 220px); overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 max(24px,env(safe-area-inset-left,0px)); }
+#tab-zerados table { min-width:950px; }
 </style>
 
 <header>
@@ -725,13 +734,16 @@ footer span { font-size:11px; color:var(--fg3); }
 
 <div class="section-head" style="flex-wrap:wrap;gap:12px;">
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <button class="sg-btn active" id="sg-sazonal" onclick="switchGrupo('sazonal',this)">
+    <button class="sg-btn active" id="sg-all" onclick="switchGrupo('all',this)">
+      Todos <span class="sg-ct" id="sg-ct-all"></span>
+    </button>
+    <button class="sg-btn" id="sg-sazonal" onclick="switchGrupo('sazonal',this)">
       Padrão Sazonal <span class="sg-ct" id="sg-ct-sazonal">37</span>
     </button>
     <button class="sg-btn" id="sg-180d" onclick="switchGrupo('180d',this)">
       Inativos 180d <span class="sg-ct" id="sg-ct-180d">112</span>
     </button>
-    <button class="sg-btn" id="sg-nov25" onclick="switchGrupo('nov25',this)">
+    <button class="sg-btn" id="sg-nov25" onclick="switchGrupo('aa',this)">
       Compraram <span id="sg-lbl-aa">—</span> <span class="sg-ct" id="sg-ct-nov25" style="background:#B52B1A;color:#fff;">88</span>
     </button>
     <button class="sg-btn" id="sg-tratados" onclick="switchGrupo('tratados',this)">
@@ -911,6 +923,15 @@ async function loadVolumesFromSupabase() {
         };
       }
     });
+
+    // Carrega clientes_sem_compras do Supabase (enriquecido)
+    try {
+      const { data: scData } = await _sb.from('clientes_sem_compras').select('*').order('id', {ascending:true});
+      if (scData && scData.length > 0) {
+        window._SC_DATA = scData;
+        typeof renderZerados === 'function' && renderZerados();
+      }
+    } catch(e) { console.warn('SC load error:', e); }
 
     // Re-renderiza as abas que dependem de DATA
     renderTendencia && renderTendencia();
@@ -2525,7 +2546,7 @@ const diasBadge = d => {
   return '<span class="dias-badge '+cls+'">'+d+'d</span>';
 };
 
-let grupoAtivo = 'sazonal';
+let grupoAtivo = 'all';
 
 function switchGrupo(g, btn) {
   grupoAtivo = g;
@@ -2534,77 +2555,174 @@ function switchGrupo(g, btn) {
   renderZerados();
 }
 
+// Update "Todos" badge count
+function _updateSCAllBadge() {
+  const sc = window._SC_DATA;
+  if (sc) {
+    const el = document.getElementById('sg-ct-all');
+    if (el) el.textContent = sc.length;
+  }
+}
+
 function renderZerados() {
+  // --- MODO ENRIQUECIDO (dados do Supabase com rota, padrão, ruptura) ---
+  if (window._SC_DATA && window._SC_DATA.length > 0) {
+    _renderZeradosEnriquecido();
+    return;
+  }
+  // --- MODO LEGADO (dados hardcoded) ---
+  _renderZeradosLegado();
+}
+
+function _parseMotivoSC(motivo) {
+  if (!motivo) return {};
+  try { return JSON.parse(motivo); } catch(e) { return {}; }
+}
+
+function _rupturaBadge(r) {
+  if (r === null || r === undefined) return '<span style="color:var(--fg3)">—</span>';
+  const n = Number(r);
+  const cls = n <= 7 ? 'rupt-ok' : n <= 14 ? 'rupt-warn' : 'rupt-dang';
+  return '<span class="'+cls+'">'+(n > 0 ? '+' : '')+n+'d</span>';
+}
+
+function _fmtDateSC2(s) {
+  if (!s) return '—';
+  const p = s.split('-');
+  if (p.length < 3) return s;
+  return p[2]+'/'+p[1]+'/'+p[0].slice(2);
+}
+
+function _renderZeradosEnriquecido() {
+  const sc = window._SC_DATA || [];
+  const grupos = { sazonal:'sazonal', '180d':'180d', aa:'aa' };
+  const grupoLabel = { sazonal:'Padrão Sazonal', '180d':'Inativos 180d', aa:'Compraram '+LBL_MES_AA, all:'Todos' };
+
+  // Parse motivo and build enriched list
+  const enriched = sc.map(r => {
+    const m = _parseMotivoSC(r.motivo);
+    return {
+      cod: r.codigo, nome: r.nome, grupo: r.grupo,
+      rota: m.rota || r.grupo || '—',
+      padrao: m.padrao || (r.classificacao || '—'),
+      ultima: m.ultima || null,
+      proxima: m.proxima || null,
+      ruptura: m.ruptura !== undefined ? Number(m.ruptura) : null,
+      vol: Number(m.vol || 0),
+      fat: Number(m.fat || 0),
+      int_dias: Number(m.int || 0)
+    };
+  });
+
+  // Filter by grupo
+  const filtered = grupoAtivo === 'all' ? enriched
+    : enriched.filter(c => c.grupo === grupoAtivo);
+
+  // Sort by ruptura DESC (most overdue first)
+  filtered.sort((a,b) => (b.ruptura||0) - (a.ruptura||0));
+
+  // Count by group for badges
+  const cntSaz  = enriched.filter(c=>c.grupo==='sazonal').length;
+  const cnt180d  = enriched.filter(c=>c.grupo==='180d').length;
+  const cntAA    = enriched.filter(c=>c.grupo==='aa').length;
+  document.getElementById('sg-ct-sazonal').textContent = cntSaz;
+  document.getElementById('sg-ct-180d').textContent    = cnt180d;
+  document.getElementById('sg-ct-nov25').textContent   = cntAA;
+
+  // KPI strip
+  const urgentes = filtered.filter(c => c.ruptura !== null && c.ruptura > 14).length;
+  const volRisco = filtered.reduce((s,c) => s + (c.ruptura > 0 ? c.vol : 0), 0);
+  const fatRisco = filtered.reduce((s,c) => s + (c.ruptura > 0 ? c.fat : 0), 0);
+  const kpis = [
+    {lbl:'Sem compra em '+LBL_MES,     val:String(filtered.length), cls:'c-warn', hi:true,  det:grupoLabel[grupoAtivo]||''},
+    {lbl:'Urgentes (>14d)',             val:String(urgentes), cls:'c-danger', hi:true,  det:'muito acima da data estimada'},
+    {lbl:'Volume em risco',             val:fmt(volRisco), cls:'', hi:false, det:'últ. compra dos atrasados'},
+    {lbl:'Fat. em risco',               val:'R$'+Number(fatRisco).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0}), cls:'', hi:false, det:'faturamento potencial'},
+    {lbl:'Total geral',                 val:String(enriched.length), cls:'', hi:false, det:'todos os grupos'},
+  ];
+  document.getElementById('kpi-zerados').innerHTML = kpis.map(k =>
+    '<div class="kpi-cell'+(k.hi?' highlight':'')+'"><div class="kpi-lbl">'+k.lbl+'</div><div class="kpi-num '+k.cls+'">'+k.val+'</div><div style="font-size:11px;color:var(--fg3);margin-top:4px;">'+k.det+'</div></div>'
+  ).join('');
+
+  // desc
+  document.getElementById('sg-desc').innerHTML =
+    'Lista de prioridade de visitas — ordenada por <strong>ruptura</strong> (dias acima da data estimada de compra)';
+
+  // thead
+  document.getElementById('zerados-thead').innerHTML =
+    '<tr>'+
+    '<th style="text-align:left;padding-left:24px;">Parceiro<span class="th-sub">razão social · código</span></th>'+
+    '<th>Rota<span class="th-sub">vendedor</span></th>'+
+    '<th>Padrão<span class="th-sub">frequência</span></th>'+
+    '<th>Última Venda<span class="th-sub">data</span></th>'+
+    '<th>Próxima Est.<span class="th-sub">histórico</span></th>'+
+    '<th>Ruptura<span class="th-sub">dias em atraso</span></th>'+
+    '<th>Vol. Últ. Venda<span class="th-sub">unidades</span></th>'+
+    '<th>Fat. Últ. Venda<span class="th-sub">R$</span></th>'+
+    '</tr>';
+
+  // tbody
+  const rows = filtered.map(c => {
+    const rCls = c.ruptura === null ? '' : c.ruptura <= 7 ? 's-ok' : c.ruptura <= 14 ? 's-warn' : 's-danger';
+    return '<tr class="'+rCls+'">'
+      +'<td><div class="cell-cname"><div class="cname">'+c.nome+'</div>'
+      +'<div style="font-size:10px;color:var(--fg3);font-family:'DM Mono',monospace;margin-top:2px;">'+c.cod+'</div></div></td>'
+      +'<td><div class="cell"><span class="rota-txt">'+(c.rota||'—')+'</span></div></td>'
+      +'<td><div class="cell"><span class="padrao-pill">'+(c.padrao||'—')+'</span></div></td>'
+      +'<td><div class="cell-date">'+_fmtDateSC2(c.ultima)+'</div></td>'
+      +'<td><div class="cell-date">'+_fmtDateSC2(c.proxima)+'</div></td>'
+      +'<td><div class="cell" style="text-align:center;">'+_rupturaBadge(c.ruptura)+'</div></td>'
+      +'<td><div class="cell">'+fmt(c.vol)+'</div></td>'
+      +'<td><div class="cell fat-num">R$'+Number(c.fat).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div></td>'
+      +'</tr>';
+  }).join('');
+  document.getElementById('zerados-tbody').innerHTML = rows || '<tr><td colspan="8" style="padding:40px;text-align:center;color:var(--fg3)">Nenhum cliente neste grupo</td></tr>';
+}
+
+function _renderZeradosLegado() {
   const isSaz = grupoAtivo === 'sazonal';
   const rawData = isSaz ? SC_SAZONAL : SC_180D;
   const data = rawData.filter(c => !CLASSIFICADOS.has(c.cod));
 
-  // descrição
   document.getElementById('sg-desc').textContent = isSaz
     ? 'Compraram em '+LBL_MES_ANT+' mas sem compra em '+LBL_MES+' nem '+LBL_MES_AA+' — padrão sazonal'
     : 'Sem nenhuma compra nos últimos 180 dias — clientes inativos';
-  document.getElementById('zerados-footer-left').textContent = isSaz
-    ? 'Sazonal = ativo em '+LBL_MES_ANT+' ou '+LBL_MES_ANT2+' · sem compra em '+LBL_MES+' e '+LBL_MES_AA
-    : 'Inativo 180d = última compra anterior a 14/mai/2026';
 
-  // KPI
   const totalVol = data.reduce((s,c)=>s+c.vol_12m,0);
   const maxDias = data.length ? Math.max(...data.map(c=>c.dias)) : 0;
   const semNov25 = isSaz ? data.filter(c=>c.vol_out26>0).length : 0;
   const kpis = isSaz ? [
-    {lbl:'Clientes Sazonais',     val:String(SC_SAZONAL.length), cls:'c-warn', hi:true,  det:'sem compra em '+LBL_MES+' e '+LBL_MES_AA},
-    {lbl:'Volume '+LBL_MES_ANT+' Total',   val:fmt(data.reduce((s,c)=>s+c.vol_out26,0)), cls:'', hi:true, det:'volume do mês anterior'},
-    {lbl:'Volume 12 Meses',       val:fmt(totalVol), cls:'', hi:false, det:'últimos 12 meses'},
-    {lbl:'Ativos em '+LBL_MES_ANT,      val:String(semNov25), cls:'c-warn', hi:false, det:'compraram em outubro'},
-    {lbl:'Dias desde últ. compra',val:maxDias+'d', cls:'', hi:false, det:'máximo do grupo'},
+    {lbl:'Clientes Sazonais',val:String(SC_SAZONAL.length),cls:'c-warn',hi:true,det:'sem compra em '+LBL_MES+' e '+LBL_MES_AA},
+    {lbl:'Volume '+LBL_MES_ANT+' Total',val:fmt(data.reduce((s,c)=>s+c.vol_out26,0)),cls:'',hi:true,det:'volume do mês anterior'},
+    {lbl:'Volume 12 Meses',val:fmt(totalVol),cls:'',hi:false,det:'últimos 12 meses'},
+    {lbl:'Ativos em '+LBL_MES_ANT,val:String(semNov25),cls:'c-warn',hi:false,det:'compraram em outubro'},
+    {lbl:'Dias desde últ. compra',val:maxDias+'d',cls:'',hi:false,det:'máximo do grupo'},
   ] : [
-    {lbl:'Inativos 180d',         val:String(SC_180D.length), cls:'c-danger', hi:true,  det:'sem compra desde mai/2026'},
-    {lbl:'Mais de 300 dias',      val:String(data.filter(c=>c.dias>=300).length), cls:'c-danger', hi:true, det:'clientes críticos'},
-    {lbl:'Volume 12m Anterior',   val:fmt(totalVol), cls:'', hi:false, det:'antes da inatividade'},
-    {lbl:'Sem histórico '+LBL_MES_AA,  val:String(data.filter(c=>c.vol_nov25===0).length), cls:'', hi:false, det:'nunca compraram em nov'},
-    {lbl:'Dias Máx. Inativo',     val:maxDias+'d', cls:'c-danger', hi:true, det:'cliente mais antigo'},
+    {lbl:'Inativos 180d',val:String(SC_180D.length),cls:'c-danger',hi:true,det:'sem compra desde mai/2026'},
+    {lbl:'Mais de 300 dias',val:String(data.filter(c=>c.dias>=300).length),cls:'c-danger',hi:true,det:'clientes críticos'},
+    {lbl:'Volume 12m Anterior',val:fmt(totalVol),cls:'',hi:false,det:'antes da inatividade'},
+    {lbl:'Sem histórico '+LBL_MES_AA,val:String(data.filter(c=>c.vol_nov25===0).length),cls:'',hi:false,det:'nunca compraram em nov'},
+    {lbl:'Dias Máx. Inativo',val:maxDias+'d',cls:'c-danger',hi:true,det:'cliente mais antigo'},
   ];
   document.getElementById('kpi-zerados').innerHTML = kpis.map(k =>
-    `<div class="kpi-cell${k.hi?' highlight':''}"><div class="kpi-lbl">${k.lbl}</div><div class="kpi-num ${k.cls}">${k.val}</div><div style="font-size:11px;color:var(--fg3);margin-top:4px;">${k.det}</div></div>`
+    '<div class="kpi-cell'+(k.hi?' highlight':'')+'"><div class="kpi-lbl">'+k.lbl+'</div><div class="kpi-num '+k.cls+'">'+k.val+'</div><div style="font-size:11px;color:var(--fg3);margin-top:4px;">'+k.det+'</div></div>'
   ).join('');
 
-  // thead
   document.getElementById('zerados-thead').innerHTML = isSaz
-    ? `<tr>
-        <th style="text-align:left;padding-left:24px;">Cliente<span class="th-sub">razão social · código</span></th>
-        <th>Última Compra<span class="th-sub">em ${LBL_MES_NOME.toLowerCase()}</span></th>
-        <th>Dias<span class="th-sub">sem comprar</span></th>
-        <th>Vol "+LBL_MES_ANT+"<span class="th-sub">mês anterior</span></th>
-        <th>Vol "+LBL_MES_ANT2+"</th>
-        <th>Vol 12 meses<span class="th-sub">últ. 12 meses</span></th>
-        <th>Bonif "+LBL_MES+"<span class="th-sub">bonificação recebida</span></th>
-       </tr>`
-    : `<tr>
-        <th style="text-align:left;padding-left:24px;">Cliente<span class="th-sub">razão social · código</span></th>
-        <th>Última Compra<span class="th-sub">data</span></th>
-        <th>Inativo<span class="th-sub">dias sem compra</span></th>
-        <th>Vol "+LBL_MES_AA+"<span class="th-sub">mesmo mês ano ant.</span></th>
-        <th>Vol 2026<span class="th-sub">antes da inatividade</span></th>
-        <th>Vol 12m Antes<span class="th-sub">período anterior</span></th>
-       </tr>`;
+    ? '<tr><th style="text-align:left;padding-left:24px;">Cliente<span class="th-sub">razão social · código</span></th><th>Última Compra<span class="th-sub">em '+LBL_MES_NOME.toLowerCase()+'</span></th><th>Dias<span class="th-sub">sem comprar</span></th><th>Vol '+LBL_MES_ANT+'<span class="th-sub">mês anterior</span></th><th>Vol '+LBL_MES_ANT2+'</th><th>Vol 12 meses<span class="th-sub">últ. 12 meses</span></th></tr>'
+    : '<tr><th style="text-align:left;padding-left:24px;">Cliente<span class="th-sub">razão social · código</span></th><th>Última Compra<span class="th-sub">data</span></th><th>Inativo<span class="th-sub">dias sem compra</span></th><th>Vol '+LBL_MES_AA+'<span class="th-sub">mesmo mês ano ant.</span></th><th>Vol 2026<span class="th-sub">antes da inatividade</span></th><th>Vol 12m Antes<span class="th-sub">período anterior</span></th></tr>';
 
-  // tbody
-  const rows = data.map((c,ci) => {
+  const rows = data.map(c => {
     const diaCls = c.dias>=300?'s-danger':c.dias>=180?'s-warn':'s-ok';
     const grpAtual = isSaz ? 'saz' : '180d';
     const cols = isSaz
-      ? `<td><div class="cell">${fmt(c.vol_out26)}</div></td>
-         <td><div class="cell ap-num">${fmt(c.vol_set26)}</div></td>
-         <td><div class="cell">${fmt(c.vol_12m)}</div></td>`
-      : `<td><div class="cell ap-num">${c.vol_nov25?fmt(c.vol_nov25):'<span style="color:var(--fg3)">—</span>'}</div></td>
-         <td><div class="cell ap-num">${c.vol_2026?fmt(c.vol_2026):'<span style="color:var(--fg3)">—</span>'}</div></td>
-         <td><div class="cell">${fmt(c.vol_12m)}</div></td>`;
-    return `<tr class="${diaCls}" style="cursor:pointer;" onclick="openSCModal('${grpAtual}',${c.cod})">
-      <td><div class="cell-cname"><div class="cname">${c.nome}</div><div style="font-size:10px;color:var(--fg3);font-family:'DM Mono',monospace;margin-top:2px;letter-spacing:.3px;">${c.cod}</div></div></td>
-      <td><div class="cell-date">${qFmtDateSC(c.ultimo)}</div></td>
-      <td><div class="cell">${diasBadge(c.dias)}</div></td>
-      ${cols}
-    </tr>`;
+      ? '<td><div class="cell">'+fmt(c.vol_out26)+'</div></td><td><div class="cell ap-num">'+fmt(c.vol_set26)+'</div></td><td><div class="cell">'+fmt(c.vol_12m)+'</div></td>'
+      : '<td><div class="cell ap-num">'+(c.vol_nov25?fmt(c.vol_nov25):'<span style="color:var(--fg3)">—</span>')+'</div></td><td><div class="cell ap-num">'+(c.vol_2026?fmt(c.vol_2026):'<span style="color:var(--fg3)">—</span>')+'</div></td><td><div class="cell">'+fmt(c.vol_12m)+'</div></td>';
+    return '<tr class="'+diaCls+'" style="cursor:pointer;" onclick="openSCModal(''+grpAtual+'','+c.cod+')">'
+      +'<td><div class="cell-cname"><div class="cname">'+c.nome+'</div><div style="font-size:10px;color:var(--fg3);font-family:'DM Mono',monospace;margin-top:2px;letter-spacing:.3px;">'+c.cod+'</div></div></td>'
+      +'<td><div class="cell-date">'+qFmtDateSC(c.ultimo)+'</div></td>'
+      +'<td><div class="cell">'+diasBadge(c.dias)+'</div></td>'
+      +cols+'</tr>';
   }).join('');
   document.getElementById('zerados-tbody').innerHTML = rows;
 }
