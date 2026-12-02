@@ -4565,7 +4565,9 @@ function renderAnual() {
 
   document.getElementById('anual-year-label').textContent = 'Realizado — ' + ano;
 
-  const META_M = {total:92000,'05KG':28000,'10KG':29000,'20KG':15000,'40KG':20000};
+  // Para o mês corrente usa META_MES (dinâmico do Supabase/MCP)
+  // Para meses históricos não exibe meta — a meta muda a cada mês e não é armazenada por mês
+  const META_M = META_MES; // sincronizado com o valor dinâmico atual
   const SKUS = ['05KG','10KG','20KG','40KG'];
   const fN = n => Number(n||0).toLocaleString('pt-BR');
   const pSt = p => p>=100?'ok':p>=85?'warn':'danger';
@@ -4585,19 +4587,20 @@ function renderAnual() {
     const isCurrent = m === mesAtual;
     const total   = d.total || 0;
     const apTotal = ap.total || 0;
-    const totalPct = META_M.total > 0 ? Math.round(total / META_M.total * 100) : 0;
-    const totalSt  = pSt(totalPct);
+    const totalPct = isCurrent && META_M.total > 0 ? Math.round(total / META_M.total * 100) : 0;
+    const totalSt  = isCurrent ? pSt(totalPct) : '';
     const hasAP    = apTotal > 0;
 
     // SKU columns in header
     const skuCols = SKUS.map(s => {
       const v   = d[s]  || 0;
-      const pct = META_M[s] > 0 ? Math.round(v/META_M[s]*100) : 0;
-      const st  = pSt(pct);
+      const metaS = isCurrent ? META_M[s] : null;
+      const pct = metaS && metaS > 0 ? Math.round(v/metaS*100) : 0;
+      const st  = isCurrent ? pSt(pct) : '';
       return '<div class="anual-sku-col">'
         + '<div class="anual-sku-lbl">'+s+'</div>'
-        + '<div class="anual-sku-val '+st+'">'+fN(v)+'</div>'
-        + '<div class="anual-sku-badge '+st+'">'+pct+'%</div>'
+        + '<div class="anual-sku-val '+(isCurrent?st:'')+'">'+fN(v)+'</div>'
+        + (isCurrent?'<div class="anual-sku-badge '+st+'">'+pct+'%</div>':'')
         + '</div>';
     }).join('');
 
@@ -4605,8 +4608,9 @@ function renderAnual() {
     const tRows = SKUS.map(s => {
       const v    = d[s]  || 0;
       const apV  = ap[s] || 0;
-      const meta = META_M[s];
-      const pct  = meta > 0 ? Math.round(v/meta*100) : 0;
+      // Meta só faz sentido para o mês corrente; histórico não tem meta armazenada por mês
+      const meta = isCurrent ? META_M[s] : null;
+      const pct  = meta && meta > 0 ? Math.round(v/meta*100) : 0;
       const st   = pSt(pct);
       const barC = st==='ok'?'#00A850':st==='warn'?'#F0A500':'#B52B1A';
       const varAA = hasAP && apV > 0 ? dVar(v, apV) : null;
@@ -4616,11 +4620,9 @@ function renderAnual() {
         : '<span style="color:var(--fg3);">—</span>';
       return '<tr class="s-'+st+'">'
         + '<td><div class="cell-name"><div class="prod-name">Gelo '+s+'</div></div></td>'
-        + '<td><div class="cell">'+fN(meta)+'</div></td>'
+        + '<td><div class="cell">'+(meta!==null?fN(meta):'<span style="color:var(--fg3)">—</span>')+'</div></td>'
         + '<td><div class="cell cell-acum">'+fN(v)+'</div></td>'
-        + '<td><div class="cell"><div class="tend-wrap"><span class="tend-num">'+pct+'%</span>'
-        + '<div class="bar-track"><div class="bar-fill" style="width:'+Math.min(pct,100)+'%;background:'+barC+';"></div></div>'
-        + '</div></div></td>'
+        + '<td><div class="cell">'+(meta!==null?'<div class="tend-wrap"><span class="tend-num">'+pct+'%</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(pct,100)+'%;background:'+barC+';"></div></div></div>':'<span style="color:var(--fg3)">—</span>')+'</div></td>'
         + '<td><div class="cell ap-num">'+varHtml+'</div></td>'
         + '</tr>';
     }).join('');
@@ -4633,11 +4635,9 @@ function renderAnual() {
     const tFootBarC = totalSt==='ok'?'#00A850':totalSt==='warn'?'#F0A500':'#B52B1A';
     const tFoot = '<tr class="s-'+totalSt+'" style="font-weight:700;border-top:2px solid var(--border);">'
       + '<td><div class="cell-name"><div class="prod-name" style="font-weight:700;color:var(--fg);">Total</div></div></td>'
-      + '<td><div class="cell">'+fN(META_M.total)+'</div></td>'
+      + '<td><div class="cell">'+(isCurrent?fN(META_M.total):'<span style="color:var(--fg3)">—</span>')+'</div></td>'
       + '<td><div class="cell cell-acum">'+fN(total)+'</div></td>'
-      + '<td><div class="cell"><div class="tend-wrap"><span class="tend-num">'+totalPct+'%</span>'
-      + '<div class="bar-track"><div class="bar-fill" style="width:'+Math.min(totalPct,100)+'%;background:'+tFootBarC+';"></div></div>'
-      + '</div></div></td>'
+      + '<td><div class="cell">'+(isCurrent?'<div class="tend-wrap"><span class="tend-num">'+totalPct+'%</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(totalPct,100)+'%;background:'+tFootBarC+';"></div></div></div>':'<span style="color:var(--fg3)">—</span>')+'</div></td>'
       + '<td><div class="cell ap-num">'+totalVarHtml+'</div></td>'
       + '</tr>';
 
