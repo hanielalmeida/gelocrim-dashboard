@@ -785,6 +785,9 @@ footer span { font-size:11px; color:var(--fg3); }
     <option value="ESPORÁDICO">Esporádico</option>
   </select>
   <button class="sc-filter-clear" onclick="_scClearFilters()">✕ Limpar</button>
+  <button onclick="_scExportExcel()" style="display:flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid var(--border);border-radius:5px;background:var(--bg2);color:var(--fg2);font-size:11px;font-weight:600;letter-spacing:.5px;cursor:pointer;text-transform:uppercase;margin-left:auto;">
+    ⬇ Excel
+  </button>
   <span id="sc-f-count" style="font-size:11px;color:var(--fg3);margin-left:4px;"></span>
 </div>
 
@@ -2661,6 +2664,41 @@ function _scClearFilters() {
   const p = document.getElementById('sc-f-padrao'); if (p) p.value = '';
   const ct = document.getElementById('sc-f-count'); if (ct) ct.textContent = '';
   _scApplyFilters();
+}
+
+function _scExportExcel() {
+  // Aplica filtros ativos para exportar apenas o que está visível
+  const nome   = (document.getElementById('sc-f-nome')?.value || '').toLowerCase();
+  const rota   = document.getElementById('sc-f-rota')?.value || '';
+  const padrao = document.getElementById('sc-f-padrao')?.value || '';
+  let list = _scEnrichedAll || [];
+  if (nome)   list = list.filter(c => c.nome.toLowerCase().includes(nome) || String(c.cod).includes(nome));
+  if (rota)   list = list.filter(c => c.rota === rota);
+  if (padrao) list = list.filter(c => c.padrao === padrao);
+  list = [...list].sort((a,b) => (b.ruptura||0) - (a.ruptura||0));
+
+  const headers = ['Código','Parceiro','Rota','Padrão','Última Venda','Próxima Est.','Ruptura (d)','Vol. Última Venda','Fat. Última Venda (R$)','Grupo'];
+  const rows = list.map(c => [
+    c.cod,
+    _fixEnc(c.nome),
+    _fixEnc(c.rota) || '—',
+    c.padrao || '—',
+    c.ultima || '—',
+    c.proxima || '—',
+    c.ruptura !== null ? c.ruptura : '—',
+    c.vol,
+    Number(c.fat).toFixed(2),
+    c.grupo === 'sazonal' ? 'Padrão Sazonal' : c.grupo === '180d' ? 'Inativos 180d+' : 'Compraram ' + LBL_MES_AA
+  ]);
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  ws['!cols'] = [
+    {wch:8},{wch:40},{wch:18},{wch:12},{wch:14},{wch:14},{wch:12},{wch:16},{wch:18},{wch:20}
+  ];
+  XLSX.utils.book_append_sheet(wb, ws, 'Sem Compras');
+  const dt = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `Gelocrim_SemCompras_${dt}.xlsx`);
 }
 
 function _scRenderRows(list) {
