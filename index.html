@@ -57,6 +57,9 @@
 </div>
 
 <div id="dashboard">
+<div id="data-stale-banner" style="display:none;background:#8A6000;color:#fff;text-align:center;padding:8px 16px;font-size:12px;font-weight:600;letter-spacing:.3px;position:sticky;top:0;z-index:999;">
+  ⚠ <span id="data-stale-msg">Dados desatualizados</span>
+</div>
 
 <style>
 :root {
@@ -895,7 +898,14 @@ async function loadVolumesFromSupabase() {
       .from('volumes_diarios')
       .select('*')
       .order('id', { ascending: true });
-    if (error || !data || data.length === 0) return;
+    if (error || !data || data.length === 0) {
+      console.warn('[Dashboard] Supabase: sem dados em volumes_diarios', error);
+      const banner = document.getElementById('data-stale-banner');
+      const msg    = document.getElementById('data-stale-msg');
+      if (banner) banner.style.display = 'block';
+      if (msg)    msg.textContent = '⚠ Falha ao carregar dados — verifique conexão ou aguarde próxima atualização (6h / 18h)';
+      return;
+    }
 
     // Atualiza DATA com valores do Supabase
     data.forEach(row => {
@@ -947,6 +957,23 @@ async function loadVolumesFromSupabase() {
         tot += v;
       });
       META_MES.total = tot;
+      console.log('[Dashboard] META_MES atualizado do Supabase:', JSON.stringify(META_MES));
+    }
+
+    // ── Verificação de dados desatualizados ──────────────────────────
+    const refProd = data.find(r => r.produto && ['GELO 05KG','GELO 10KG','GELO 20KG','GELO 40KG'].includes(r.produto));
+    const banner  = document.getElementById('data-stale-banner');
+    const msgEl   = document.getElementById('data-stale-msg');
+    if (refProd && refProd.atualizado_em && banner) {
+      const ageHours = (Date.now() - new Date(refProd.atualizado_em).getTime()) / 3600000;
+      if (ageHours > 8) {
+        const dt  = new Date(refProd.atualizado_em);
+        const dtStr = dt.toLocaleDateString('pt-BR') + ' às ' + dt.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
+        banner.style.display = 'block';
+        if (msgEl) msgEl.textContent = '⚠ Dados desatualizados — última atualização: ' + dtStr + ' · próxima: 06h ou 18h';
+      } else {
+        banner.style.display = 'none';
+      }
     }
     data.forEach(row => {
       if (!row.produto) return;
