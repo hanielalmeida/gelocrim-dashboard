@@ -632,7 +632,7 @@ footer span { font-size:11px; color:var(--fg3); }
       <thead>
         <tr>
           <th style="text-align:left;">Produto</th>
-          <th>Meta de Produção</th>
+          <th>Meta de Vendas</th>
           <th>Acumulado</th>
           <th>Tendência <span class="th-sub">até fim do mês</span></th>
           <th>% Tend/Meta</th>
@@ -932,6 +932,19 @@ async function loadVolumesFromSupabase() {
     // meta→05KG, ap_periodo→10KG, ap_total→20KG, bonif→40KG, acumulado→total
     window._MES_DATA = {};
     window._MES_AP_DATA = {};
+
+    // Atualiza META_MES com valores dinâmicos do MCP (linhas META_XX)
+    const metaRows = data.filter(r => r.produto && r.produto.startsWith('META_'));
+    if (metaRows.length > 0) {
+      let tot = 0;
+      metaRows.forEach(r => {
+        const key = r.produto.slice(5); // META_05KG → 05KG
+        const v = r.acumulado || 0;
+        META_MES[key] = v;
+        tot += v;
+      });
+      META_MES.total = tot;
+    }
     data.forEach(row => {
       if (!row.produto) return;
       if (row.produto.startsWith('MES_') && !row.produto.startsWith('MESAP_')) {
@@ -1113,7 +1126,7 @@ function renderTendencia() {
   document.getElementById('kpi-strip').innerHTML = [
     {lbl:'Volume Acumulado',    val:fmt(totAcum()),  cls:'',              hi:true },
     {lbl:'Tendência Mês Atual', val:fmt(totTend()),  cls:'',              hi:true },
-    {lbl:'Meta de Produção',    val:fmt(totMeta()),  cls:'',              hi:false},
+    {lbl:'Meta de Vendas',    val:fmt(totMeta()),  cls:'',              hi:false},
     {lbl:'% Tendência / Meta',  val:pctMeta()+'%',   cls:kpiCls(pctMeta()), hi:true },
     {lbl:'Ano Passado — '+LBL_MES_AA,val:fmt(totApTot()), cls:'c-gold',        hi:false},
   ].map(k=>`<div class="kpi-cell${k.hi?' highlight':''}"><div class="kpi-lbl">${k.lbl}</div><div class="kpi-num ${k.cls}">${k.val}</div></div>`).join('');
@@ -1156,7 +1169,9 @@ renderTendencia();
 })();
 
 // ── CALENDÁRIO DATA ───────────────────────────────────────────
-const META_MES = { total:92000,'05KG':28000,'10KG':29000,'20KG':15000,'40KG':20000 };
+// META_MES é atualizado dinamicamente do Supabase (linhas META_XX em volumes_diarios)
+// Fallback: valores de dezembro 2026 lidos do MCP
+let META_MES = { total:120000,'05KG':35000,'10KG':36000,'20KG':26000,'40KG':23000 };
 const DIAS_UTEIS = 25;
 const PRODUTOS = ['05KG','10KG','20KG','40KG'];
 
