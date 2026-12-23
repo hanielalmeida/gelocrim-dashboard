@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gelocrim — Gerencial</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+:root {
+  --bg:#FFFFFF; --bg2:#F7F8F7; --bg3:#EDEEED;
+  --border:#E0E2E0; --border2:#C8CCC8;
+  --fg:#111A14; --fg2:#3A4A3E; --fg3:#7A8E7E;
+  --blue:#15406A; --blue-mid:#1E70B8; --blue-l:#E8F2FA;
+  --danger:#B52B1A; --danger-l:#FEF0EE;
+  --warn:#8A6000; --warn-l:#FFFAE6;
+  --ok:#1A7A3C; --ok-l:#E6F4EC;
+  --header:#0D2A45;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--fg);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5;min-height:100vh;}
+
+/* ── LOGIN ── */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0D2A45;}
+.login-box{background:#fff;border-radius:12px;padding:40px 36px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.login-logo{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#1E70B8;margin-bottom:6px;}
+.login-title{font-size:22px;font-weight:700;color:#0D2A45;margin-bottom:4px;}
+.login-sub{font-size:12px;color:#7A8E7E;margin-bottom:28px;}
+.login-box label{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:#3A4A3E;display:block;margin-bottom:5px;}
+.login-box input{width:100%;border:1px solid #E0E2E0;border-radius:6px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;margin-bottom:14px;}
+.login-box input:focus{border-color:#1E70B8;}
+.login-btn{width:100%;background:#15406A;color:#fff;border:none;border-radius:6px;padding:12px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:4px;transition:background .15s;}
+.login-btn:hover{background:#1E70B8;}
+#login-err{color:#B52B1A;font-size:12px;margin-top:8px;min-height:16px;}
+
+/* ── DASHBOARD ── */
+#app{display:none;}
+header{background:var(--header);padding:0 32px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--blue-mid);}
+.h-left{padding:18px 0;}
+.h-pill{background:var(--blue-mid);border-radius:3px;padding:4px 10px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#fff;display:inline-block;margin-bottom:4px;}
+.h-title{font-size:18px;font-weight:600;color:#fff;}
+.h-sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;}
+.h-right{text-align:right;padding:18px 0;}
+.h-right .lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35);}
+.h-right .val{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:#7EC8F5;line-height:1.1;}
+.h-right .sub{font-size:11px;color:rgba(255,255,255,.3);}
+.h-logout{background:transparent;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.65);border-radius:6px;padding:6px 14px;font-size:12px;font-family:inherit;cursor:pointer;margin-left:20px;transition:all .15s;}
+.h-logout:hover{background:rgba(255,255,255,.1);}
+
+/* ── TABS ── */
+.tab-nav{display:flex;background:var(--bg2);border-bottom:2px solid var(--border);padding:0 32px;gap:0;overflow-x:auto;scrollbar-width:none;}
+.tab-nav::-webkit-scrollbar{display:none;}
+.tab-btn{padding:12px 16px;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--fg3);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:color .15s,border-color .15s;font-family:'DM Sans',sans-serif;}
+.tab-btn:hover{color:var(--blue-mid);}
+.tab-btn.active{color:var(--blue-mid);border-bottom-color:var(--blue-mid);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* ── KPI STRIP ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--border);background:var(--bg2);}
+.kpi-cell{padding:18px 24px;border-right:1px solid var(--border);position:relative;}
+.kpi-cell::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue-mid);border-radius:0 0 2px 2px;opacity:.3;}
+.kpi-cell:last-child{border-right:none;}
+.kpi-lbl{font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--fg3);margin-bottom:6px;}
+.kpi-num{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;line-height:1;color:var(--blue);}
+.kpi-sub{font-size:11px;color:var(--fg3);margin-top:4px;}
+
+/* ── SECTION ── */
+.section{padding:20px 32px;}
+.sec-title{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--fg2);margin-bottom:14px;}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px;}
+.card-head{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.card-head-title{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--fg2);}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{padding:9px 14px;text-align:right;background:var(--bg2);color:var(--fg2);font-weight:600;font-size:10px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;}
+thead th:first-child{text-align:left;}
+tbody td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--border);color:var(--fg);}
+tbody td:first-child{text-align:left;font-weight:600;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--blue-l);}
+.num{font-family:'DM Mono',monospace;}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+.b-ok{background:var(--ok-l);color:var(--ok);}
+.b-warn{background:var(--warn-l);color:var(--warn);}
+.b-danger{background:var(--danger-l);color:var(--danger);}
+
+/* ── GRID 2 colunas ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+
+/* ── BANNER ── */
+#stale-banner{display:none;background:rgba(0,0,0,.05);color:var(--fg3);text-align:center;padding:4px 16px;font-size:11px;border-bottom:1px solid var(--border);}
+
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:12px 32px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--fg3);}
+
+@media(max-width:768px){
+  .kpi-strip{grid-template-columns:repeat(2,1fr);}
+  .grid2{grid-template-columns:1fr;}
+  .section{padding:16px;}
+  header,.tab-nav{padding-left:16px;padding-right:16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Gelocrim · Grupo VDA</div>
+    <div class="login-title">Painel Gerencial</div>
+    <div class="login-sub">Acesso restrito à gerência comercial</div>
+    <label for="lg-u">Usuário</label>
+    <input type="email" id="lg-u" placeholder="email@grupovda.com.br" autocomplete="username">
+    <label for="lg-p">Senha</label>
+    <input type="password" id="lg-p" placeholder="••••••••" autocomplete="current-password">
+    <button class="login-btn" id="lg-btn" onclick="doLogin()">Entrar</button>
+    <div id="login-err"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="app">
+  <div id="stale-banner"><span id="stale-msg"></span></div>
+
+  <header>
+    <div class="h-left">
+      <div class="h-pill">Gerencial</div>
+      <div class="h-title">Gelocrim — Painel Gerencial</div>
+      <div class="h-sub" id="h-sub">Dezembro/2026 · carregando...</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0;">
+      <div class="h-right">
+        <div class="lbl">Fator Calendário</div>
+        <div class="val" id="h-fator">—</div>
+        <div class="sub" id="h-dias">— dias úteis</div>
+      </div>
+      <button class="h-logout" onclick="doLogout()">Sair</button>
+    </div>
+  </header>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('visao',this)">Visão Geral</button>
+    <button class="tab-btn" onclick="switchTab('fat',this)">Faturamento</button>
+    <button class="tab-btn" onclick="switchTab('ticket',this)">Preço Médio</button>
+  </nav>
+
+  <!-- ── TAB 1: VISÃO GERAL ── -->
+  <div class="tab-pane active" id="tab-visao">
+
+    <!-- KPI Strip Fat -->
+    <div class="kpi-strip" id="kpi-fat"></div>
+
+    <!-- KPI Strip Vol -->
+    <div class="kpi-strip" style="border-top:none;" id="kpi-vol"></div>
+
+    <!-- Tabela consolidada -->
+    <div class="section">
+      <div class="card">
+        <div class="card-head"><span class="card-head-title">Faturamento &amp; Volume por Produto</span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:left;">Produto</th>
+                <th>Fat. Meta</th>
+                <th>Fat. Acum.</th>
+                <th>Fat. Tend.</th>
+                <th>% Fat</th>
+                <th>Fat. A.P.</th>
+                <th>Vol. Meta</th>
+                <th>Vol. Acum.</th>
+                <th>Vol. Tend.</th>
+                <th>% Vol</th>
+              </tr>
+            </thead>
+            <tbody id="tb-visao"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── TAB 2: FATURAMENTO ── -->
+  <div class="tab-pane" id="tab-fat">
+    <div class="section">
+      <div class="grid2">
+
+        <!-- Gráfico fat dia a dia -->
+        <div class="card">
+          <div class="card-head"><span class="card-head-title">Faturamento Dia a Dia</span></div>
+          <div style="padding:16px 18px 12px;">
+            <canvas id="chart-fat-dia" height="140"></canvas>
+          </div>
+        </div>
+
+        <!-- Fat por produto barras -->
+        <div class="card">
+          <div class="card-head"><span class="card-head-title">Fat. Acumulado vs Meta por Produto</span></div>
+          <div style="padding:16px 18px 12px;">
+            <canvas id="chart-fat-prod" height="140"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tabela fat detalhada -->
+      <div class="card">
+        <div class="card-head"><span class="card-head-title">Detalhamento — Faturamento</span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:left;">Produto</th>
+                <th>Meta</th>
+                <th>Acumulado</th>
+                <th>Tendência</th>
+                <th>% Tend/Meta</th>
+                <th>A.P. Período</th>
+                <th>A.P. Total</th>
+                <th>% vs A.P.</th>
+              </tr>
+            </thead>
+            <tbody id="tb-fat"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB 3: PREÇO MÉDIO ── -->
+  <div class="tab-pane" id="tab-ticket">
+    <div class="section">
+      <div class="grid2">
+
+        <!-- Gráfico ticket por produto -->
+        <div class="card">
+          <div class="card-head"><span class="card-head-title">Ticket Médio por Produto</span></div>
+          <div style="padding:16px 18px 12px;">
+            <canvas id="chart-ticket" height="160"></canvas>
+          </div>
+        </div>
+
+        <!-- KPIs ticket -->
+        <div class="card">
+          <div class="card-head"><span class="card-head-title">Resumo Preço Médio</span></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Produto</th>
+                  <th>A.P.</th>
+                  <th>Meta</th>
+                  <th>Mês Atual</th>
+                  <th>Δ vs A.P.</th>
+                </tr>
+              </thead>
+              <tbody id="tb-ticket"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Gelocrim · Grupo VDA · Painel Gerencial</span>
+    <span id="footer-upd">Atualizado às 06h</span>
+  </footer>
+</div>
+
+<script>
+const _SB_URL = 'https://aqriyefevplwdbgbnlgo.supabase.co';
+const _SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxcml5ZWZldnBsd2RiZ2JubGdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5Mzg1OTgsImV4cCI6MjExMDUxNDU5OH0.2Y5OHQcCmrSsNUJjMH7YH5nE5Kk_1PqKL5ADg3JXBhc';
+const _sb = supabase.createClient(_SB_URL, _SB_KEY);
+
+const ORDEM  = ['GELO 05KG','GELO 10KG','GELO 20KG','GELO 40KG'];
+const LABELS = {'GELO 05KG':'05 KG','GELO 10KG':'10 KG','GELO 20KG':'20 KG','GELO 40KG':'40 KG'};
+const COLORS = ['#1E70B8','#2A9D5C','#E07B2A','#8B5CF6'];
+
+const fmtR  = n => 'R$ ' + Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtRk = n => 'R$ ' + (Number(n)/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'k';
+const fmtN  = n => Number(n).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const fmtTk = n => 'R$ '+Number(n).toFixed(2).replace('.',',');
+const corPct= p => p>=100?'var(--ok)':p>=80?'var(--warn)':'var(--danger)';
+const badgeCl=p => p>=100?'b-ok':p>=80?'b-warn':'b-danger';
+
+let _charts = {};
+
+// ── AUTH ──────────────────────────────────────────────────────────
+_sb.auth.getSession().then(({data:{session}})=>{ if(session) checkRoleAndShow(session); });
+
+async function doLogin(){
+  const u=document.getElementById('lg-u').value.trim();
+  const p=document.getElementById('lg-p').value;
+  const btn=document.getElementById('lg-btn');
+  const err=document.getElementById('login-err');
+  btn.disabled=true; btn.textContent='Entrando...';
+  const {data,error}=await _sb.auth.signInWithPassword({email:u,password:p});
+  if(error){ err.textContent='Usuário ou senha incorretos.'; btn.disabled=false; btn.textContent='Entrar'; return; }
+  checkRoleAndShow(data.session);
+}
+
+async function checkRoleAndShow(session){
+  const role=session?.user?.app_metadata?.role;
+  const email=session?.user?.email||'';
+  if(role!=='gerente' && email!=='albertt.kemper@grupovda.com.br'){
+    document.getElementById('login-err').textContent='Acesso restrito à gerência.';
+    await _sb.auth.signOut();
+    return;
+  }
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  loadData();
+}
+
+async function doLogout(){
+  await _sb.auth.signOut();
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('lg-u').value='';
+  document.getElementById('lg-p').value='';
+}
+
+document.getElementById('lg-p').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('lg-u').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lg-p').focus();});
+
+// ── TABS ──────────────────────────────────────────────────────────
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='fat') renderFatCharts();
+  if(id==='ticket') renderTicketChart();
+}
+
+// ── LOAD DATA ─────────────────────────────────────────────────────
+let FAT={}, VOL={}, FATOR=1.5, HOJE=0, FAT_DIAS=[], VOL_META={};
+
+async function loadData(){
+  try{
+    const [{data:fat},{data:vol}]=await Promise.all([
+      _sb.from('fat_gerencial').select('*').order('id',{ascending:true}),
+      _sb.from('volumes_diarios').select('*').order('id',{ascending:true})
+    ]);
+    if(!fat||!vol) return;
+
+    fat.forEach(r=>{
+      if(ORDEM.includes(r.produto)) FAT[r.produto]=r;
+      if(r.produto.startsWith('DIA_')) FAT_DIAS.push(r);
+    });
+    FAT_DIAS.sort((a,b)=>a.hoje-b.hoje);
+
+    vol.forEach(r=>{
+      if(ORDEM.includes(r.produto)) VOL[r.produto]=r;
+    });
+
+    const refF=FAT['GELO 10KG']||{};
+    FATOR=parseFloat(refF.fator||1.5);
+    HOJE=parseInt(refF.hoje||0);
+
+    const refV=VOL['GELO 10KG']||{};
+    const mes=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    document.getElementById('h-sub').textContent=mes.charAt(0).toUpperCase()+mes.slice(1)+' · DIA '+HOJE;
+    document.getElementById('h-fator').textContent=FATOR.toFixed(2)+'×';
+
+    // dias úteis from volumes
+    const v10=VOL['GELO 10KG']||{};
+    // fator = dias_uteis_total / peso_acum → aproximamos dias úteis total = 25
+    document.getElementById('h-dias').textContent=HOJE+' de 25 dias úteis';
+
+    // Atualização
+    const upd=(refF.atualizado_em||'').substring(0,16).replace('T',' ');
+    if(upd){
+      document.getElementById('footer-upd').textContent='Dados de '+upd+' UTC';
+      document.getElementById('stale-banner').style.display='block';
+      document.getElementById('stale-msg').textContent='Atualizado em '+upd+' UTC · Próxima atualização às 06h';
+    }
+
+    renderKPIs();
+    renderVisaoTable();
+    renderFatTable();
+    renderTicketTable();
+
+  }catch(e){ console.error('[Gerencial]',e); }
+}
+
+// ── KPIs ──────────────────────────────────────────────────────────
+function renderKPIs(){
+  let totFA=0,totFM=0,totFAP=0;
+  let totVA=0,totVM=0,totVAP=0;
+  ORDEM.forEach(p=>{
+    const f=FAT[p]||{},v=VOL[p]||{};
+    totFA+=parseFloat(f.acumulado||0);
+    totFM+=parseFloat(f.meta||0);
+    totFAP+=parseFloat(f.ap_periodo||0);
+    totVA+=(parseInt(v.acumulado||0)+parseInt(v.bonif||0));
+    totVM+=parseInt(v.meta||0);
+    totVAP+=parseInt(v.ap_periodo||0);
+  });
+  const totFT=totFA*FATOR, pctF=totFM>0?Math.round(totFT/totFM*100):0;
+  const totVT=Math.round(totVA*FATOR), pctV=totVM>0?Math.round(totVT/totVM*100):0;
+  const tk=totVA>0?(totFA/totVA):0;
+  const tkAP=totVAP>0?(totFAP/totVAP):0;
+
+  document.getElementById('kpi-fat').innerHTML=[
+    {l:'Fat. Acumulado',  v:fmtRk(totFA), s:'Este mês', c:'var(--blue)'},
+    {l:'Fat. Tendência',  v:fmtRk(totFT), s:pctF+'% da meta', c:corPct(pctF)},
+    {l:'Fat. Meta Mês',   v:fmtRk(totFM), s:'Dezembro', c:'var(--fg2)'},
+    {l:'Fat. Ano Passado',v:fmtRk(totFAP),s:'Mesmo período', c:'var(--fg3)'},
+    {l:'Ticket Médio',    v:fmtTk(tk),    s:'A.P.: '+fmtTk(tkAP), c:'var(--blue)'},
+  ].map(k=>`<div class="kpi-cell"><div class="kpi-lbl">${k.l}</div><div class="kpi-num" style="color:${k.c};">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('');
+
+  document.getElementById('kpi-vol').innerHTML=[
+    {l:'Vol. Acumulado',  v:fmtN(totVA),  s:'Unidades', c:'var(--blue)'},
+    {l:'Vol. Tendência',  v:fmtN(totVT),  s:pctV+'% da meta', c:corPct(pctV)},
+    {l:'Vol. Meta Mês',   v:fmtN(totVM),  s:'Dezembro', c:'var(--fg2)'},
+    {l:'Vol. Ano Passado',v:fmtN(totVAP), s:'Mesmo período', c:'var(--fg3)'},
+    {l:'% Vol/Meta',      v:pctV+'%',     s:'Tendência', c:corPct(pctV)},
+  ].map(k=>`<div class="kpi-cell" style="border-top:none;"><div class="kpi-lbl">${k.l}</div><div class="kpi-num" style="font-size:22px;color:${k.c};">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('');
+}
+
+// ── VISÃO GERAL TABLE ─────────────────────────────────────────────
+function renderVisaoTable(){
+  const tb=document.getElementById('tb-visao');
+  let rows='';
+  ORDEM.forEach(p=>{
+    const f=FAT[p]||{},v=VOL[p]||{};
+    const fa=parseFloat(f.acumulado||0), fm=parseFloat(f.meta||0);
+    const ft=fa*FATOR, pctF=fm>0?Math.round(ft/fm*100):0;
+    const va=parseInt(v.acumulado||0)+parseInt(v.bonif||0);
+    const vm=parseInt(v.meta||0), vt=Math.round(va*FATOR);
+    const pctV=vm>0?Math.round(vt/vm*100):0;
+    rows+=`<tr>
+      <td>${LABELS[p]}</td>
+      <td class="num">${fmtRk(fm)}</td>
+      <td class="num" style="font-weight:600;">${fmtRk(fa)}</td>
+      <td class="num" style="color:${corPct(pctF)};font-weight:700;">${fmtRk(ft)}</td>
+      <td><span class="badge ${badgeCl(pctF)}">${pctF}%</span></td>
+      <td class="num" style="color:var(--fg3);">${fmtRk(parseFloat(f.ap_periodo||0))}</td>
+      <td class="num">${fmtN(vm)}</td>
+      <td class="num" style="font-weight:600;">${fmtN(va)}</td>
+      <td class="num" style="color:${corPct(pctV)};font-weight:700;">${fmtN(vt)}</td>
+      <td><span class="badge ${badgeCl(pctV)}">${pctV}%</span></td>
+    </tr>`;
+  });
+  tb.innerHTML=rows;
+}
+
+// ── FAT TABLE ─────────────────────────────────────────────────────
+function renderFatTable(){
+  const tb=document.getElementById('tb-fat');
+  let rows='';
+  ORDEM.forEach(p=>{
+    const f=FAT[p]||{};
+    const fa=parseFloat(f.acumulado||0), fm=parseFloat(f.meta||0);
+    const ft=fa*FATOR, pctF=fm>0?Math.round(ft/fm*100):0;
+    const fap=parseFloat(f.ap_periodo||0), fat_tot=parseFloat(f.ap_total||0);
+    const vsAP=fap>0?Math.round((fa/fap-1)*100):0;
+    const vsStr=(vsAP>=0?'+':'')+vsAP+'%';
+    const vsCor=vsAP>=0?'var(--ok)':'var(--danger)';
+    rows+=`<tr>
+      <td>${LABELS[p]}</td>
+      <td class="num">${fmtRk(fm)}</td>
+      <td class="num" style="font-weight:600;">${fmtRk(fa)}</td>
+      <td class="num" style="color:${corPct(pctF)};font-weight:700;">${fmtRk(ft)}</td>
+      <td><span class="badge ${badgeCl(pctF)}">${pctF}%</span></td>
+      <td class="num" style="color:var(--fg3);">${fmtRk(fap)}</td>
+      <td class="num" style="color:var(--fg3);">${fmtRk(fat_tot)}</td>
+      <td class="num" style="font-weight:700;color:${vsCor};">${vsStr}</td>
+    </tr>`;
+  });
+  tb.innerHTML=rows;
+}
+
+// ── TICKET TABLE ──────────────────────────────────────────────────
+function renderTicketTable(){
+  const tb=document.getElementById('tb-ticket');
+  let rows='';
+  ORDEM.forEach(p=>{
+    const f=FAT[p]||{};
+    const tk=parseFloat(f.ticket_medio||0), tkM=parseFloat(f.ticket_meta||0), tkAP=parseFloat(f.ticket_ap||0);
+    const delta=tk-tkAP, dCor=delta>=0?'var(--ok)':'var(--danger)';
+    const dStr=(delta>=0?'+':'')+'R$ '+Math.abs(delta).toFixed(2).replace('.',',');
+    rows+=`<tr>
+      <td>${LABELS[p]}</td>
+      <td class="num" style="color:var(--fg3);">${fmtTk(tkAP)}</td>
+      <td class="num" style="color:var(--fg3);">${fmtTk(tkM)}</td>
+      <td class="num" style="font-weight:700;">${fmtTk(tk)}</td>
+      <td class="num" style="font-weight:700;color:${dCor};">${dStr}</td>
+    </tr>`;
+  });
+  tb.innerHTML=rows;
+}
+
+// ── CHARTS ────────────────────────────────────────────────────────
+function renderFatCharts(){
+  // Dia a dia
+  const ctx1=document.getElementById('chart-fat-dia').getContext('2d');
+  if(_charts.dia) _charts.dia.destroy();
+  const dLabels=FAT_DIAS.map(r=>r.hoje+'/12');
+  const dVals=FAT_DIAS.map(r=>parseFloat(r.acumulado||0));
+  _charts.dia=new Chart(ctx1,{
+    type:'bar',
+    data:{labels:dLabels,datasets:[{label:'Fat. Diário',data:dVals,
+      backgroundColor:'rgba(30,112,184,0.7)',borderRadius:3}]},
+    options:{responsive:true,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>'R$ '+c.parsed.y.toLocaleString('pt-BR',{minimumFractionDigits:2})}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:9},color:'#9CA3AF'}},
+        y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:9},color:'#9CA3AF',
+          callback:v=>'R$ '+(v/1000).toFixed(0)+'k'}}}}
+  });
+
+  // Acum vs Meta por produto
+  const ctx2=document.getElementById('chart-fat-prod').getContext('2d');
+  if(_charts.prod) _charts.prod.destroy();
+  const pLabels=ORDEM.map(p=>LABELS[p]);
+  const pAcum=ORDEM.map(p=>parseFloat(FAT[p]?.acumulado||0));
+  const pMeta=ORDEM.map(p=>parseFloat(FAT[p]?.meta||0));
+  _charts.prod=new Chart(ctx2,{
+    type:'bar',
+    data:{labels:pLabels,datasets:[
+      {label:'Acumulado',data:pAcum,backgroundColor:'rgba(30,112,184,0.75)',borderRadius:3},
+      {label:'Meta',data:pMeta,backgroundColor:'rgba(200,210,220,0.5)',borderRadius:3}
+    ]},
+    options:{responsive:true,plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10}}},
+        y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:9},color:'#9CA3AF',
+          callback:v=>'R$'+(v/1000).toFixed(0)+'k'}}}}
+  });
+}
+
+function renderTicketChart(){
+  const ctx=document.getElementById('chart-ticket').getContext('2d');
+  if(_charts.ticket) _charts.ticket.destroy();
+  const pLabels=ORDEM.map(p=>LABELS[p]);
+  const tkAtual=ORDEM.map(p=>parseFloat(FAT[p]?.ticket_medio||0));
+  const tkMeta =ORDEM.map(p=>parseFloat(FAT[p]?.ticket_meta||0));
+  const tkAP   =ORDEM.map(p=>parseFloat(FAT[p]?.ticket_ap||0));
+  _charts.ticket=new Chart(ctx,{
+    type:'bar',
+    data:{labels:pLabels,datasets:[
+      {label:'Mês Atual', data:tkAtual, backgroundColor:'rgba(30,112,184,0.75)',borderRadius:3},
+      {label:'Meta',      data:tkMeta,  backgroundColor:'rgba(26,122,60,0.5)',  borderRadius:3},
+      {label:'Ano Passado',data:tkAP,  backgroundColor:'rgba(180,190,200,0.5)',borderRadius:3}
+    ]},
+    options:{responsive:true,plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10}}},
+        y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:9},color:'#9CA3AF',
+          callback:v=>'R$ '+v.toFixed(2).replace('.',',')}}}}
+  });
+}
+</script>
+</body>
+</html>
