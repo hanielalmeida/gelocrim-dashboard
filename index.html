@@ -614,6 +614,7 @@ footer span { font-size:11px; color:var(--fg3); }
   <button class="tab-btn" onclick="switchTab('zerados',this)">Sem Compras</button>
   <button class="tab-btn" onclick="switchTab('base',this);setTimeout(renderBase,50)">Base de Dados</button>
   <button class="tab-btn" onclick="switchTab('anual',this);setTimeout(renderAnual,50)">Realizado Anual</button>
+  <button class="tab-btn" id="btn-gerencial" style="display:none" onclick="switchTab('gerencial',this);setTimeout(renderGerencial,50)">Gerencial</button>
 </div>
 
 <!-- ═══ TAB 1: TENDÊNCIA ═══ -->
@@ -861,6 +862,66 @@ footer span { font-size:11px; color:var(--fg3); }
 
 </div><!-- /tab-base -->
 
+<!-- ═══ TAB 8: GERENCIAL ═══ -->
+<div class="tab-pane" id="tab-gerencial">
+  <div style="padding:20px 24px 32px;">
+
+    <!-- KPIs gerenciais -->
+    <div id="ger-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px;"></div>
+
+    <!-- Tabela produtos fat + vol + ticket -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:24px;">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--fg2);">Faturamento &amp; Volume por Produto</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;" id="ger-prod-table">
+          <thead>
+            <tr style="background:var(--bg);">
+              <th style="padding:10px 14px;text-align:left;color:var(--fg2);font-weight:600;white-space:nowrap;">Produto</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;white-space:nowrap;">Fat. Acum.</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;white-space:nowrap;">Fat. Tend.</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;white-space:nowrap;">Fat. Meta</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;white-space:nowrap;">% Fat</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;white-space:nowrap;">Vol. Acum.</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;white-space:nowrap;">Ticket Atual</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;white-space:nowrap;">Ticket Meta</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;white-space:nowrap;">Ticket A.P.</th>
+            </tr>
+          </thead>
+          <tbody id="ger-prod-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Faturamento dia a dia -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:24px;">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--fg2);">Faturamento Dia a Dia</div>
+      <div style="padding:16px 18px 8px;">
+        <canvas id="ger-fat-chart" height="90"></canvas>
+      </div>
+    </div>
+
+    <!-- Preço médio por produto -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--fg2);">Preço Médio por Produto</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead>
+            <tr style="background:var(--bg);">
+              <th style="padding:10px 14px;text-align:left;color:var(--fg2);font-weight:600;">Produto</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;">Ano Passado</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;">Meta</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;">Mês Atual</th>
+              <th style="padding:10px 14px;text-align:right;color:var(--fg2);font-weight:600;">Δ vs A.P.</th>
+            </tr>
+          </thead>
+          <tbody id="ger-ticket-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
 <!-- ═══ TAB 7: REALIZADO ANUAL ═══ -->
 <div class="tab-pane" id="tab-anual">
   <div class="anual-wrap">
@@ -891,6 +952,7 @@ async function showDashboard() {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('dashboard').style.display = 'block';
   await loadVolumesFromSupabase();
+  checkGerencialAccess();
 }
 
 async function loadVolumesFromSupabase() {
@@ -917,6 +979,14 @@ async function loadVolumesFromSupabase() {
         d.bonif  = row.bonif;
         d.apPer  = row.ap_periodo;
         d.apTot  = row.ap_total;
+      }
+    });
+
+    // Expor dados de volumes para o módulo gerencial
+    window._gerVolData = {};
+    data.forEach(row => {
+      if (['GELO 05KG','GELO 10KG','GELO 20KG','GELO 40KG'].includes(row.produto)) {
+        window._gerVolData[row.produto] = row;
       }
     });
 
@@ -1109,6 +1179,20 @@ document.getElementById('u').addEventListener('keydown', e => { if(e.key==='Ente
 // sessão gerenciada pelo Supabase Auth
 
 function showToast() { const t=document.getElementById('toast'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+
+// ── GERENCIAL: controle de acesso ────────────────────────────────
+async function checkGerencialAccess() {
+  try {
+    const { data: { session } } = await _sb.auth.getSession();
+    if (!session) return;
+    const role = session.user?.app_metadata?.role;
+    const email = session.user?.email || '';
+    if (role === 'gerente' || email === 'albertt.kemper@grupovda.com.br') {
+      const btn = document.getElementById('btn-gerencial');
+      if (btn) btn.style.display = '';
+    }
+  } catch(e) {}
+}
 
 // ── TABS ──────────────────────────────────────────────────────
 function switchTab(id, btn) {
@@ -4726,6 +4810,167 @@ function toggleAnual(m) {
   const row = document.getElementById('anual-row-'+m);
   if (!row) return;
   row.classList.toggle('open');
+}
+
+// ── GERENCIAL ────────────────────────────────────────────────────
+let _gerChart = null;
+
+async function renderGerencial() {
+  try {
+    const { data, error } = await _sb.from('fat_gerencial').select('*').order('id', {ascending:true});
+    if (error || !data) return;
+
+    const ORDEM = ['GELO 05KG','GELO 10KG','GELO 20KG','GELO 40KG'];
+    const LABELS = {'GELO 05KG':'05 KG','GELO 10KG':'10 KG','GELO 20KG':'20 KG','GELO 40KG':'40 KG'};
+
+    const prods = {};
+    ORDEM.forEach(p => prods[p] = null);
+    data.forEach(r => { if (ORDEM.includes(r.produto)) prods[r.produto] = r; });
+
+    const ref = prods['GELO 10KG'] || {};
+    const FATOR = parseFloat(ref.fator || 1.5);
+
+    const fmt  = n => Number(n).toLocaleString('pt-BR', {minimumFractionDigits:0, maximumFractionDigits:0});
+    const fmtR = n => 'R$ ' + Number(n).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const fmtTk = n => 'R$ ' + Number(n).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const cor = p => p>=100?'#16A34A':p>=80?'#D97706':'#DC2626';
+    const bg  = p => p>=100?'#DCFCE7':p>=80?'#FEF3C7':'#FEE2E2';
+
+    // Totais
+    let totFatAcum=0, totFatMeta=0, totFatAP=0;
+    // Vol comes from volumes_diarios (already in window via loadVolumesFromSupabase)
+    ORDEM.forEach(p => {
+      if (!prods[p]) return;
+      totFatAcum += parseFloat(prods[p].acumulado||0);
+      totFatMeta += parseFloat(prods[p].meta||0);
+      totFatAP   += parseFloat(prods[p].ap_periodo||0);
+    });
+    const totFatTend = Math.round(totFatAcum * FATOR);
+    const pctFat = totFatMeta>0 ? Math.round(totFatTend/totFatMeta*100) : 0;
+
+    // Vol totais do volumes_diarios (window._volData set during loadVolumesFromSupabase)
+    const volData = window._gerVolData || {};
+    let totVolAcum=0, totVolMeta=0, totVolAP=0;
+    ORDEM.forEach(p => {
+      if (!volData[p]) return;
+      totVolAcum += (parseInt(volData[p].acumulado||0) + parseInt(volData[p].bonif||0));
+      totVolMeta += parseInt(volData[p].meta||0);
+      totVolAP   += parseInt(volData[p].ap_periodo||0);
+    });
+    const totVolTend = Math.round(totVolAcum * FATOR);
+    const pctVol = totVolMeta>0 ? Math.round(totVolTend/totVolMeta*100) : 0;
+    const ticketAtual = totVolAcum>0 ? (totFatAcum/totVolAcum) : 0;
+    const ticketAP    = totVolAP>0   ? (totFatAP/totVolAP) : 0;
+
+    // KPIs
+    const kpis = [
+      {l:'Fat. Acumulado', v:fmtR(totFatAcum), c:'var(--fg1)'},
+      {l:'Fat. Tendência', v:fmtR(totFatTend), c:cor(pctFat)},
+      {l:'Fat. Meta',      v:fmtR(totFatMeta), c:'var(--fg1)'},
+      {l:'% Fat/Meta',     v:pctFat+'%',        c:cor(pctFat)},
+      {l:'Fat. Ano Passado',v:fmtR(totFatAP),  c:'var(--fg2)'},
+      {l:'Vol. Acumulado', v:fmt(totVolAcum),   c:'var(--fg1)'},
+      {l:'Vol. Tendência', v:fmt(totVolTend),   c:cor(pctVol)},
+      {l:'% Vol/Meta',     v:pctVol+'%',        c:cor(pctVol)},
+      {l:'Ticket Médio',   v:fmtTk(ticketAtual),c:'var(--fg1)'},
+      {l:'Ticket A.P.',    v:fmtTk(ticketAP),   c:'var(--fg2)'},
+    ];
+    document.getElementById('ger-kpis').innerHTML = kpis.map(k =>
+      `<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;">
+        <div style="font-size:10px;color:var(--fg2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">${k.l}</div>
+        <div style="font-size:16px;font-weight:700;color:${k.c};">${k.v}</div>
+      </div>`
+    ).join('');
+
+    // Tabela produtos
+    const tbody = document.getElementById('ger-prod-tbody');
+    tbody.innerHTML = '';
+    ORDEM.forEach((p,i) => {
+      const f = prods[p];
+      if (!f) return;
+      const vd = volData[p] || {};
+      const fatA = parseFloat(f.acumulado||0);
+      const fatM = parseFloat(f.meta||0);
+      const fatT = Math.round(fatA * FATOR);
+      const pct  = fatM>0 ? Math.round(fatT/fatM*100) : 0;
+      const volA = (parseInt(vd.acumulado||0)+parseInt(vd.bonif||0));
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid var(--border)';
+      if (i%2===1) tr.style.background = 'var(--bg)';
+      tr.innerHTML = `
+        <td style="padding:10px 14px;font-weight:600;color:var(--fg1);">${LABELS[p]}</td>
+        <td style="padding:10px 14px;text-align:right;font-weight:600;">${fmtR(fatA)}</td>
+        <td style="padding:10px 14px;text-align:right;color:${cor(pct)};font-weight:700;">${fmtR(fatT)}</td>
+        <td style="padding:10px 14px;text-align:right;color:var(--fg2);">${fmtR(fatM)}</td>
+        <td style="padding:10px 14px;text-align:right;"><span style="background:${bg(pct)};color:${cor(pct)};padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">${pct}%</span></td>
+        <td style="padding:10px 14px;text-align:right;">${fmt(volA)}</td>
+        <td style="padding:10px 14px;text-align:right;font-weight:600;">${fmtTk(f.ticket_medio)}</td>
+        <td style="padding:10px 14px;text-align:right;color:var(--fg2);">${fmtTk(f.ticket_meta)}</td>
+        <td style="padding:10px 14px;text-align:right;color:var(--fg2);">${fmtTk(f.ticket_ap)}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    // Gráfico faturamento dia a dia
+    const dias = data.filter(r => r.produto.startsWith('DIA_')).sort((a,b)=>a.hoje-b.hoje);
+    const dLabels = dias.map(r => r.hoje+'/12');
+    const dVals   = dias.map(r => parseFloat(r.acumulado||0));
+
+    const ctx = document.getElementById('ger-fat-chart').getContext('2d');
+    if (_gerChart) _gerChart.destroy();
+    _gerChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: dLabels,
+        datasets: [{
+          label: 'Faturamento (R$)',
+          data: dVals,
+          backgroundColor: dVals.map(() => 'rgba(21,64,106,0.75)'),
+          borderRadius: 3,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => 'R$ ' + ctx.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits:2})
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#9CA3AF' } },
+          y: {
+            grid: { color: 'rgba(0,0,0,0.05)' },
+            ticks: { font:{size:10}, color:'#9CA3AF',
+              callback: v => 'R$ ' + (v/1000).toFixed(0)+'k' }
+          }
+        }
+      }
+    });
+
+    // Tabela preço médio
+    const tickBody = document.getElementById('ger-ticket-tbody');
+    tickBody.innerHTML = '';
+    ORDEM.forEach((p,i) => {
+      const f = prods[p];
+      if (!f) return;
+      const delta = parseFloat(f.ticket_medio) - parseFloat(f.ticket_ap);
+      const dCor = delta>=0 ? '#16A34A' : '#DC2626';
+      const dStr = (delta>=0?'+':'') + 'R$ ' + Math.abs(delta).toFixed(2).replace('.',',');
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid var(--border)';
+      if (i%2===1) tr.style.background = 'var(--bg)';
+      tr.innerHTML = `
+        <td style="padding:10px 14px;font-weight:600;color:var(--fg1);">${LABELS[p]}</td>
+        <td style="padding:10px 14px;text-align:right;color:var(--fg2);">${fmtTk(f.ticket_ap)}</td>
+        <td style="padding:10px 14px;text-align:right;color:var(--fg2);">${fmtTk(f.ticket_meta)}</td>
+        <td style="padding:10px 14px;text-align:right;font-weight:700;">${fmtTk(f.ticket_medio)}</td>
+        <td style="padding:10px 14px;text-align:right;font-weight:700;color:${dCor};">${dStr}</td>`;
+      tickBody.appendChild(tr);
+    });
+
+  } catch(e) { console.error('[Gerencial]', e); }
 }
 </script>
 </html>
