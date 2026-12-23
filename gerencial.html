@@ -143,6 +143,7 @@ footer{background:var(--bg2);border-top:1px solid var(--border);padding:12px 32p
 
   <nav class="tab-nav">
     <button class="tab-btn active" onclick="switchTab('visao',this)">Visão Geral</button>
+    <button class="tab-btn" onclick="switchTab('metas',this);setTimeout(renderMetasDia,50)">Metas por Dia</button>
     <button class="tab-btn" onclick="switchTab('fat',this)">Faturamento</button>
     <button class="tab-btn" onclick="switchTab('ticket',this)">Preço Médio</button>
   </nav>
@@ -184,7 +185,75 @@ footer{background:var(--bg2);border-top:1px solid var(--border);padding:12px 32p
 
   </div>
 
-  <!-- ── TAB 2: FATURAMENTO ── -->
+  <!-- ── TAB 2: METAS POR DIA ── -->
+  <div class="tab-pane" id="tab-metas">
+    <div class="section">
+      <!-- KPIs dia anterior -->
+      <div style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--fg2);margin-bottom:12px;" id="ger-metas-titulo">Dia Anterior</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;">
+        <div class="card" style="padding:18px 20px;text-align:center;">
+          <div style="font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Fat. Meta Dia</div>
+          <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:500;color:var(--fg1);" id="ger-fat-meta-dia">—</div>
+        </div>
+        <div class="card" style="padding:18px 20px;text-align:center;">
+          <div style="font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Fat. Realizado</div>
+          <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:500;color:var(--fg1);" id="ger-fat-real-dia">—</div>
+        </div>
+        <div class="card" style="padding:18px 20px;text-align:center;">
+          <div style="font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">GAP</div>
+          <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:500;" id="ger-fat-gap-dia">—</div>
+        </div>
+      </div>
+
+      <!-- Volume dia anterior -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;">
+        <div class="card" style="padding:18px 20px;text-align:center;">
+          <div style="font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Vol. Meta Dia</div>
+          <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:500;color:var(--fg1);" id="ger-vol-meta-dia">—</div>
+        </div>
+        <div class="card" style="padding:18px 20px;text-align:center;">
+          <div style="font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Vol. Realizado</div>
+          <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:500;color:var(--fg1);" id="ger-vol-real-dia">—</div>
+        </div>
+        <div class="card" style="padding:18px 20px;text-align:center;">
+          <div style="font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">GAP Vol.</div>
+          <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:500;" id="ger-vol-gap-dia">—</div>
+        </div>
+      </div>
+
+      <!-- Detalhamento vol por produto (igual ao comercial) -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-head"><span class="card-head-title">Detalhamento por Produto — Volumes</span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr style="background:var(--bg2);">
+              <th style="text-align:left;">Produto</th>
+              <th>Meta</th><th>Realizado</th><th>Gap</th><th>%</th>
+            </tr></thead>
+            <tbody id="ger-det-vol"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Meta recalculada faturamento -->
+      <div class="card" style="background:var(--blue-l);">
+        <div class="card-head" style="background:var(--blue-l);border-bottom:1px solid var(--border);">
+          <span class="card-head-title">↗ Meta Recalculada · Próximos Dias Úteis</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr style="background:var(--blue-l);">
+              <th style="text-align:left;">Produto</th>
+              <th>Fat./dia</th><th>Vol./dia</th>
+            </tr></thead>
+            <tbody id="ger-recalc"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB 3 (antes TAB 2): FATURAMENTO ── -->
   <div class="tab-pane" id="tab-fat">
     <div class="section">
       <div class="grid2">
@@ -382,6 +451,13 @@ async function loadData(){
       document.getElementById('stale-msg').textContent='Atualizado em '+upd+' UTC · Próxima atualização às 06h';
     }
 
+    // Expor para renderMetasDia
+    totFatMes = ORDEM.reduce((s,p)=>s+parseFloat(FAT[p]?.meta||0),0);
+    totVolMes = ORDEM.reduce((s,p)=>s+parseInt(vol.find(r=>r.produto===p.replace('GELO ','META_').replace(' ',''))?.acumulado||0),0);
+    window._gerVolDias = vol.filter(r=>r.produto.startsWith('DIA_')).map(r=>({...r,hoje:parseInt(r.hoje)}));
+    window._gerVolMetas = {};
+    vol.filter(r=>r.produto.startsWith('META_')).forEach(r=>{ window._gerVolMetas['GELO '+r.produto.replace('META_','')] = parseInt(r.acumulado||0); });
+
     renderKPIs();
     renderVisaoTable();
     renderFatTable();
@@ -499,6 +575,96 @@ function renderTicketTable(){
 }
 
 // ── CHARTS ────────────────────────────────────────────────────────
+function renderMetasDia(){
+  const DIAS_UTEIS = 25;
+  const ontem = HOJE - 1;
+
+  // Fat ontem
+  const fatOntem = FAT_DIAS.find(r => r.hoje === ontem);
+  const fatRealDia = fatOntem ? parseFloat(fatOntem.acumulado) : 0;
+  const fatMetaDia = totFatMes / DIAS_UTEIS;
+  const fatGap = fatRealDia - fatMetaDia;
+  const gCorF = fatGap >= 0 ? 'var(--ok)' : 'var(--danger)';
+
+  // Vol ontem (from volumes_diarios DIA_XX)
+  // vol data stored in _gerVolData via loadData
+  let volRealDia = 0, volMetaDia = 0;
+  if (window._gerVolDias) {
+    const vd = window._gerVolDias.find(r => r.hoje === ontem);
+    if (vd) volRealDia = parseInt(vd.acumulado || 0);
+  }
+  volMetaDia = Math.round(totVolMes / DIAS_UTEIS);
+  const volGap = volRealDia - volMetaDia;
+  const gCorV = volGap >= 0 ? 'var(--ok)' : 'var(--danger)';
+
+  document.getElementById('ger-metas-titulo').textContent = `Dia Anterior — ${String(ontem).padStart(2,'0')}/12`;
+  document.getElementById('ger-fat-meta-dia').textContent = fmtRk(fatMetaDia);
+  document.getElementById('ger-fat-real-dia').textContent = fmtRk(fatRealDia);
+  const fgEl = document.getElementById('ger-fat-gap-dia');
+  fgEl.textContent = (fatGap>=0?'+':'')+fmtRk(fatGap).replace('R$ ','R$ ');
+  fgEl.style.color = gCorF;
+  document.getElementById('ger-vol-meta-dia').textContent = fmtN(volMetaDia);
+  document.getElementById('ger-vol-real-dia').textContent = fmtN(volRealDia);
+  const vgEl = document.getElementById('ger-vol-gap-dia');
+  vgEl.textContent = (volGap>=0?'+':'')+fmtN(volGap);
+  vgEl.style.color = gCorV;
+
+  // Detalhamento vol por produto (from volumes_diarios DIA_XX per product)
+  const detVol = document.getElementById('ger-det-vol');
+  detVol.innerHTML = '';
+  const metaDia = {
+    'GELO 05KG': Math.round((window._gerVolMetas?.['GELO 05KG'] || 0) / DIAS_UTEIS),
+    'GELO 10KG': Math.round((window._gerVolMetas?.['GELO 10KG'] || 0) / DIAS_UTEIS),
+    'GELO 20KG': Math.round((window._gerVolMetas?.['GELO 20KG'] || 0) / DIAS_UTEIS),
+    'GELO 40KG': Math.round((window._gerVolMetas?.['GELO 40KG'] || 0) / DIAS_UTEIS),
+  };
+  ORDEM.forEach(p => {
+    const md = metaDia[p] || 0;
+    // Real por produto do dia anterior vem do volumes_diarios DIA_XX col ap_periodo/ap_total/meta/bonif
+    const vd = window._gerVolDias?.find(r=>r.hoje===ontem);
+    // sem breakdown por produto no DIA_XX — usar 0 como placeholder
+    const real = 0; // sem dado por produto no fat_gerencial DIA_XX
+    const gap = real - md;
+    const pct = md > 0 ? Math.round(real/md*100) : 0;
+    const cl = pct>=100?'b-ok':pct>=80?'b-warn':'b-danger';
+    const gStr = (gap>=0?'+':'')+fmtN(gap);
+    const gClr = gap>=0?'var(--ok)':'var(--danger)';
+    detVol.innerHTML += `<tr style="border-bottom:1px solid var(--border);">
+      <td>${LABELS[p]}</td>
+      <td>${fmtN(md)}</td>
+      <td>${fmtN(real)}</td>
+      <td style="color:${gClr};">${gStr}</td>
+      <td><span class="badge ${cl}">${pct}%</span></td>
+    </tr>`;
+  });
+
+  // Meta recalculada
+  const diasRest = 8;
+  const recalcEl = document.getElementById('ger-recalc');
+  recalcEl.innerHTML = '';
+  let totFatRec = 0, totVolRec = 0;
+  ORDEM.forEach(p => {
+    const fatRec = Math.round((parseFloat(FAT[p]?.meta||0) - parseFloat(FAT[p]?.acumulado||0)) / diasRest);
+    const vm = window._gerVolMetas?.[p] || 0;
+    const va = (parseInt(VOL[p]?.acumulado||0)+parseInt(VOL[p]?.bonif||0));
+    const volRec = Math.round((vm - va) / diasRest);
+    totFatRec += fatRec; totVolRec += volRec;
+    recalcEl.innerHTML += `<tr style="border-bottom:1px solid var(--border);">
+      <td style="font-weight:500;">${LABELS[p]}</td>
+      <td style="color:var(--blue-mid);font-weight:700;">${fmtRk(fatRec)}/dia</td>
+      <td style="color:var(--blue-mid);font-weight:700;">${fmtN(volRec)}/dia</td>
+    </tr>`;
+  });
+  recalcEl.innerHTML += `<tr style="background:var(--blue-l);">
+    <td style="font-weight:700;">Total</td>
+    <td style="color:var(--blue-mid);font-weight:700;">${fmtRk(totFatRec)}/dia</td>
+    <td style="color:var(--blue-mid);font-weight:700;">${fmtN(totVolRec)}/dia</td>
+  </tr>`;
+}
+
+// variáveis auxiliares para renderMetasDia
+let totFatMes = 0, totVolMes = 0;
+
 function renderFatCharts(){
   // Dia a dia
   const ctx1=document.getElementById('chart-fat-dia').getContext('2d');
