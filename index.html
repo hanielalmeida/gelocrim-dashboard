@@ -603,6 +603,7 @@ footer span { font-size:11px; color:var(--fg3); }
     <div class="val" id="h-fator-val">1,92×</div>
     <div class="sub" id="h-fator-sub">13 de 25 dias úteis</div>
   </div>
+  <button onclick="doLogout()" title="Sair" style="background:transparent;border:1px solid rgba(255,255,255,0.25);color:rgba(255,255,255,0.7);border-radius:6px;padding:6px 14px;font-size:12px;font-family:inherit;cursor:pointer;letter-spacing:0.5px;transition:all .15s;" onmouseover="this.style.background='rgba(255,255,255,0.12)'" onmouseout="this.style.background='transparent'">Sair</button>
 </header>
 
 <!-- TAB NAV -->
@@ -1000,19 +1001,20 @@ async function loadVolumesFromSupabase() {
       }
     });
 
-    // Carrega clientes_sem_compras do Supabase (enriquecido)
+    // Carrega clientes_sem_compras e clientes_queda em paralelo
+    const [scResult, quedaResult] = await Promise.allSettled([
+      _sb.from('clientes_sem_compras').select('*').order('id', {ascending:true}),
+      _sb.from('clientes_queda').select('codigo,notas_anterior,atualizado_em').order('id', {ascending:true})
+    ]);
     try {
-      const { data: scData } = await _sb.from('clientes_sem_compras').select('*').order('id', {ascending:true});
+      const scData = scResult.status === 'fulfilled' ? scResult.value.data : null;
       if (scData && scData.length > 0) {
         window._SC_DATA = scData;
         typeof renderZerados === 'function' && renderZerados();
       }
     } catch(e) { console.warn('SC load error:', e); }
-
-    // Carrega clientes_queda do Supabase para atualizar datas do modal
     try {
-      const { data: quedaData } = await _sb.from('clientes_queda')
-        .select('codigo,notas_anterior,atualizado_em').order('id', {ascending:true});
+      const quedaData = quedaResult.status === 'fulfilled' ? quedaResult.value.data : null;
       if (quedaData && quedaData.length > 0) {
         window._QUEDA_SB = {};
         quedaData.forEach(r => {
@@ -1038,7 +1040,7 @@ async function loadVolumesFromSupabase() {
       if (hj <= 5 && hj >= 1) {
         bannerEl.style.display = 'flex';
         const desc = document.getElementById('queda-modo-desc');
-        if (desc) desc.textContent = 'Comparando novembro vs outubro — dados de dezembro ainda insuficientes (dia '+hj+'/12)';
+        if (desc) desc.textContent = 'Comparando '+LBL_MES_ANT+' vs '+LBL_MES_ANT2+' — dados de '+LBL_MES_NOME.toLowerCase()+' ainda insuficientes (dia '+hj+'/'+LBL_MES_NUM+')';
       } else {
         bannerEl.style.display = 'none';
       }
@@ -1084,6 +1086,13 @@ async function doLogin() {
       errEl.textContent = `Usuário ou senha incorretos. (${MAX_ATTEMPTS-attempts} tentativa${MAX_ATTEMPTS-attempts!==1?'s':''} restante${MAX_ATTEMPTS-attempts!==1?'s':''})`;
     }
 }
+async function doLogout() {
+  await _sb.auth.signOut();
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('u').value = '';
+  document.getElementById('p').value = '';
+}
 function togglePw() {
   const p = document.getElementById('p'), icon = document.getElementById('eye-icon');
   if (p.type==='password') { p.type='text'; icon.innerHTML='<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'; }
@@ -1110,7 +1119,7 @@ function switchTab(id, btn) {
   const _NM=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
   const _NL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   const y2=s=>String(s).slice(2);
-  const pM=(m,y)=>m>0?[_M-m,y]:[12+_M-m,_M-m<0?y-1:y]; // unused helper
+
   window.LBL_MES     = _NM[_M]+'/'+y2(_Y);                              // LBL_MES
   window.LBL_MES_ANT = _NM[_M>0?_M-1:11]+'/'+y2(_M>0?_Y:_Y-1);        // LBL_MES_ANT
   window.LBL_MES_AA  = _NM[_M]+'/'+y2(_Y-1);                            // LBL_MES_AA
@@ -1763,14 +1772,14 @@ function renderCalendario() {
     } else {
       const metaDia=metaOrig('total');
       let realHtml='', barW=0;
-      if (c.real) {
-        const pct=Math.round(c.real.total/metaDia*100);
-        barW=Math.min(pct,100);
-        realHtml=`<div class="day-real-txt">${fmt(c.real.total)}</div>`;
-      } else if (isHoje && c.real) {
+      if (isHoje && c.real) {
         const pct=Math.round(c.real.total/metaDia*100);
         barW=Math.min(pct,100);
         realHtml=`<div class="day-real-txt">${fmt(c.real.total)}<span style="font-size:9px;font-weight:400;margin-left:3px;">parcial</span></div>`;
+      } else if (c.real) {
+        const pct=Math.round(c.real.total/metaDia*100);
+        barW=Math.min(pct,100);
+        realHtml=`<div class="day-real-txt">${fmt(c.real.total)}</div>`;
       } else if (isHoje) {
         realHtml=`<div class="day-real-txt" style="color:var(--green-mid);font-size:11px;">em andamento</div>`;
       }
@@ -2731,11 +2740,11 @@ function _scExportExcel() {
 function _scRenderRows(list) {
   const rows = list.map(c => {
     const rCls = c.ruptura === null ? '' : c.ruptura <= 7 ? 's-ok' : c.ruptura <= 14 ? 's-warn' : 's-danger';
-    const nomeDisp = _fixEnc(c.nome);
+    const nomeDisp = esc(_fixEnc(c.nome));
     return '<tr class="'+rCls+'" style="cursor:pointer;" onclick="openSCEnriquecidoModal('+c.cod+')">'
       +'<td><div class="cell-cname"><div class="cname">'+nomeDisp+'</div>'
-      +'<div style="font-size:10px;color:var(--fg3);font-family:\'DM Mono\',monospace;margin-top:2px;">'+c.cod+'</div></div></td>'
-      +'<td><div class="cell"><span class="rota-txt">'+(c.rota||'—')+'</span></div></td>'
+      +'<div style="font-size:10px;color:var(--fg3);font-family:\'DM Mono\',monospace;margin-top:2px;">'+esc(String(c.cod))+'</div></div></td>'
+      +'<td><div class="cell"><span class="rota-txt">'+esc(_fixEnc(c.rota)||'—')+'</span></div></td>'
       +'<td><div class="cell"><span class="padrao-pill">'+(c.padrao||'—')+'</span></div></td>'
       +'<td><div class="cell-date">'+_fmtDateSC2(c.ultima)+'</div></td>'
       +'<td><div class="cell-date">'+_fmtDateSC2(c.proxima)+'</div></td>'
@@ -2747,6 +2756,11 @@ function _scRenderRows(list) {
   document.getElementById('zerados-tbody').innerHTML = rows || '<tr><td colspan="8" style="padding:40px;text-align:center;color:var(--fg3)">Nenhum cliente neste filtro</td></tr>';
 }
 
+
+// ── SANITIZAÇÃO HTML — previne XSS via dados do banco ─────────────────
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
 
 // ── SEM COMPRAS ENRIQUECIDO: fix encoding + modal ─────────────────────
 function _fixEnc(s) {
@@ -2771,8 +2785,8 @@ function openSCEnriquecidoModal(cod) {
   const c = (_scEnrichedAll || []).find(x => x.cod === cod);
   if (!c) return;
 
-  const nome = _fixEnc(c.nome);
-  const rota = _fixEnc(c.rota) || '—';
+  const nome = esc(_fixEnc(c.nome));
+  const rota = esc(_fixEnc(c.rota) || '—');
   const hoje = new Date();
   const hStr = hoje.getFullYear()+'-'+(hoje.getMonth()+1<10?'0':'')+(hoje.getMonth()+1)+'-'+(hoje.getDate()<10?'0':'')+hoje.getDate();
 
@@ -2968,7 +2982,7 @@ function _renderZeradosLegado() {
     {lbl:'Clientes Sazonais',val:String(SC_SAZONAL.length),cls:'c-warn',hi:true,det:'sem compra em '+LBL_MES+' e '+LBL_MES_AA},
     {lbl:'Volume '+LBL_MES_ANT+' Total',val:fmt(data.reduce((s,c)=>s+c.vol_out26,0)),cls:'',hi:true,det:'volume do mês anterior'},
     {lbl:'Volume 12 Meses',val:fmt(totalVol),cls:'',hi:false,det:'últimos 12 meses'},
-    {lbl:'Ativos em '+LBL_MES_ANT,val:String(semNov25),cls:'c-warn',hi:false,det:'compraram em outubro'},
+    {lbl:'Ativos em '+LBL_MES_ANT,val:String(semNov25),cls:'c-warn',hi:false,det:'compraram em '+LBL_MES_ANT},
     {lbl:'Dias desde últ. compra',val:maxDias+'d',cls:'',hi:false,det:'máximo do grupo'},
   ] : [
     {lbl:'Inativos 180d',val:String(SC_180D.length),cls:'c-danger',hi:true,det:'sem compra desde mai/2026'},
@@ -3335,7 +3349,7 @@ renderZerados = function() {
   document.getElementById('kpi-zerados').innerHTML = [
     {lbl:'Ausentes de '+LBL_MES, val:String(data.length),    cls:'c-danger', hi:true,  det:'compraram em '+LBL_MES_AA},
     {lbl:'Volume em Risco',    val:fmt(volRisco),           cls:'c-danger', hi:true,  det:'volume de '+LBL_MES_AA+' não repetido'},
-    {lbl:'Ativos em '+LBL_MES_ANT,   val:String(ativos),          cls:'c-warn',   hi:false, det:'compraram em outubro — podem voltar'},
+    {lbl:'Ativos em '+LBL_MES_ANT,   val:String(ativos),          cls:'c-warn',   hi:false, det:'compraram em '+LBL_MES_ANT+' — podem voltar'},
     {lbl:'Sem compra recente', val:String(inativos),        cls:'c-danger', hi:true,  det:'inativo desde '+LBL_MES_AA+' ou antes'},
     {lbl:'Vol '+LBL_MES_ANT+' (ativos)',val:fmt(volOut),             cls:'',         hi:false, det:'potencial se mantiverem frequência'},
   ].map(k=>`<div class="kpi-cell${k.hi?' highlight':''}"><div class="kpi-lbl">${k.lbl}</div><div class="kpi-num ${k.cls}">${k.val}</div><div style="font-size:11px;color:var(--fg3);margin-top:4px;">${k.det}</div></div>`).join('');
