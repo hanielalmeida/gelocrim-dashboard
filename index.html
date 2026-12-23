@@ -57,8 +57,8 @@
 </div>
 
 <div id="dashboard">
-<div id="data-stale-banner" style="display:none;background:#8A6000;color:#fff;text-align:center;padding:8px 16px;font-size:12px;font-weight:600;letter-spacing:.3px;position:sticky;top:0;z-index:999;">
-  ⚠ <span id="data-stale-msg">Dados desatualizados</span>
+<div id="data-stale-banner" style="display:none;background:rgba(0,0,0,0.06);color:var(--fg2,#6B7280);text-align:center;padding:4px 16px;font-size:11px;font-weight:400;letter-spacing:.2px;border-bottom:1px solid rgba(0,0,0,0.07);">
+  <span id="data-stale-msg">Carregando...</span>
 </div>
 
 <style>
@@ -967,13 +967,19 @@ async function loadVolumesFromSupabase() {
     const msgEl   = document.getElementById('data-stale-msg');
     if (refProd && refProd.atualizado_em && banner) {
       const ageHours = (Date.now() - new Date(refProd.atualizado_em).getTime()) / 3600000;
+      const dt  = new Date(refProd.atualizado_em);
+      const dtStr = dt.toLocaleDateString('pt-BR') + ' às ' + dt.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
+      banner.style.display = 'block';
       if (ageHours > 8) {
-        const dt  = new Date(refProd.atualizado_em);
-        const dtStr = dt.toLocaleDateString('pt-BR') + ' às ' + dt.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
-        banner.style.display = 'block';
-        if (msgEl) msgEl.textContent = '⚠ Dados desatualizados — última atualização: ' + dtStr + ' · próxima: 06h ou 18h';
+        banner.style.background = 'rgba(180,100,0,0.10)';
+        banner.style.color = '#92590A';
+        banner.style.borderBottom = '1px solid rgba(180,100,0,0.15)';
+        if (msgEl) msgEl.textContent = 'Atualizado em ' + dtStr + ' · próxima atualização: 06h ou 18h';
       } else {
-        banner.style.display = 'none';
+        banner.style.background = 'rgba(0,0,0,0.04)';
+        banner.style.color = '';
+        banner.style.borderBottom = '1px solid rgba(0,0,0,0.07)';
+        if (msgEl) msgEl.textContent = 'Atualizado em ' + dtStr;
       }
     }
     data.forEach(row => {
