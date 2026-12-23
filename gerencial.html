@@ -58,7 +58,7 @@ header{background:var(--header);padding:0 32px;display:flex;justify-content:spac
 .tab-pane.active{display:block;}
 
 /* ── KPI STRIP ── */
-.kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--border);background:var(--bg2);}
+.kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--border);background:var(--bg2);}
 .kpi-cell{padding:18px 24px;border-right:1px solid var(--border);position:relative;}
 .kpi-cell::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue-mid);border-radius:0 0 2px 2px;opacity:.3;}
 .kpi-cell:last-child{border-right:none;}
@@ -410,7 +410,8 @@ function renderKPIs(){
 
   document.getElementById('kpi-fat').innerHTML=[
     {l:'Fat. Acumulado',  v:fmtRk(totFA), s:'Este mês', c:'var(--blue)'},
-    {l:'Fat. Tendência',  v:fmtRk(totFT), s:pctF+'% da meta', c:corPct(pctF)},
+    {l:'Fat. Tendência',  v:fmtRk(totFT), s:'Projeção mês', c:corPct(pctF)},
+    {l:'% Tend/Meta',     v:pctF+'%',     s:'Faturamento', c:corPct(pctF)},
     {l:'Fat. Meta Mês',   v:fmtRk(totFM), s:'Dezembro', c:'var(--fg2)'},
     {l:'Fat. Ano Passado',v:fmtRk(totFAP),s:'Mesmo período', c:'var(--fg3)'},
     {l:'Ticket Médio',    v:fmtTk(tk),    s:'A.P.: '+fmtTk(tkAP), c:'var(--blue)'},
@@ -418,10 +419,11 @@ function renderKPIs(){
 
   document.getElementById('kpi-vol').innerHTML=[
     {l:'Vol. Acumulado',  v:fmtN(totVA),  s:'Unidades', c:'var(--blue)'},
-    {l:'Vol. Tendência',  v:fmtN(totVT),  s:pctV+'% da meta', c:corPct(pctV)},
+    {l:'Vol. Tendência',  v:fmtN(totVT),  s:'Projeção mês', c:corPct(pctV)},
+    {l:'% Tend/Meta',     v:pctV+'%',     s:'Volume', c:corPct(pctV)},
     {l:'Vol. Meta Mês',   v:fmtN(totVM),  s:'Dezembro', c:'var(--fg2)'},
     {l:'Vol. Ano Passado',v:fmtN(totVAP), s:'Mesmo período', c:'var(--fg3)'},
-    {l:'% Vol/Meta',      v:pctV+'%',     s:'Tendência', c:corPct(pctV)},
+    {l:'Ticket Médio',    v:fmtTk(ticketAtual), s:'A.P.: '+fmtTk(ticketAP), c:'var(--blue)'},
   ].map(k=>`<div class="kpi-cell" style="border-top:none;"><div class="kpi-lbl">${k.l}</div><div class="kpi-num" style="font-size:22px;color:${k.c};">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('');
 }
 
